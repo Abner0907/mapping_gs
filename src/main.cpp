@@ -1,4 +1,6 @@
 #include "ui.h"
+#include <cstdio>
+#include <cstring>
 #include "lidar.h"
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
@@ -157,15 +159,30 @@ static void benchmarkTransmission(const QString &folder, int edge) {
     mg::require(!changed, "透射率逐像素比较失败");
 }
 int main(int argc, char **argv) {
+    if (argc == 2 && std::strcmp(argv[1], "--version") == 0) {
+        std::puts("Mapping GS " MAPPING_VERSION);
+        return 0;
+    }
     QApplication app(argc, argv);
+    app.setApplicationVersion(QStringLiteral(MAPPING_VERSION));
+#ifdef Q_OS_WIN
+    // Relocatable packages carry the GDAL and projection databases next to the executable.
+    const auto share = QCoreApplication::applicationDirPath() + "/share/";
+    if (QFileInfo::exists(share + "proj/proj.db")) {
+        qputenv("PROJ_DATA", (share + "proj").toUtf8());
+        qputenv("PROJ_LIB", (share + "proj").toUtf8());
+    }
+    if (QFileInfo(share + "gdal").isDir())
+        qputenv("GDAL_DATA", (share + "gdal").toUtf8());
+#endif
     app.setOrganizationName("MappingGS");
     app.setApplicationName("MappingGS");
     app.setStyle("Fusion");
-    static const char iconHex[] =
+    static const unsigned char iconBytes[] = {
 #include "icon.inc"
-        ;
+    };
     QPixmap icon;
-    if (!icon.loadFromData(QByteArray::fromHex(iconHex), "PNG"))
+    if (!icon.loadFromData(iconBytes, sizeof(iconBytes), "PNG"))
         return 2;
     app.setWindowIcon(QIcon(icon));
     auto args = app.arguments();

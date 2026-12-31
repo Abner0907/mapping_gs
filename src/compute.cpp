@@ -63,7 +63,7 @@ Compute::Compute(const Scene &s, int choice, const vector<V> *initial) : mode(ch
         vector<device::Point> data(s.points.size());
         require(!initial || initial->size() == data.size(), "初始半径数量不匹配");
 #pragma omp parallel for num_threads(6) if (data.size() > 8192)
-        for (size_t k = 0; k < s.points.size(); ++k) {
+        for (qint64 k = 0; k < qint64(s.points.size()); ++k) {
             auto &e = s.points[k];
             auto &p = data[k];
             p.position = packed(e.p - reference);
@@ -211,19 +211,19 @@ Json coverage(const Scene &s, int index, QImage &rendered) {
         if (t1 < t0)
             return false;
         for (auto &pyramid : frusta) {
-            double near = t0, far = t1;
+            double nearLimit = t0, farLimit = t1;
             for (auto &plane : pyramid) {
                 double d = plane.normal.dot(ray);
                 if (d > 1.e-12)
-                    near = std::max(near, -plane.offset / d);
+                    nearLimit = std::max(nearLimit, -plane.offset / d);
                 else if (d < -1.e-12)
-                    far = std::min(far, -plane.offset / d);
+                    farLimit = std::min(farLimit, -plane.offset / d);
                 else if (plane.offset < 0)
-                    far = -1;
-                if (near > far)
+                    farLimit = -1;
+                if (nearLimit > farLimit)
                     break;
             }
-            if (near <= far)
+            if (nearLimit <= farLimit)
                 return true;
         }
         return false;
@@ -430,9 +430,9 @@ void Compute::sync(Scene &s) {
         return;
     vector<device::Point> data(s.points.size());
     engine->download(data.data());
-    bool invalid = false;
-#pragma omp parallel for num_threads(6) reduction(|| : invalid) if (data.size() > 8192)
-    for (size_t k = 0; k < data.size(); ++k) {
+    int invalid = 0;
+#pragma omp parallel for num_threads(6) reduction(| : invalid) if (data.size() > 8192)
+    for (qint64 k = 0; k < qint64(data.size()); ++k) {
         auto &p = data[k];
         auto &e = s.points[k];
         e.p = unpacked(p.position) + reference;

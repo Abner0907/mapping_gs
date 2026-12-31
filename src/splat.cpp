@@ -760,9 +760,9 @@ static vector<Ellipsoid> supplement(const vector<V> &centers, const vector<EdgeC
                     local[m++] =
                         float(f.eye[2] + f.ray({double(u + cell * dx), double(v + cell * dy)})[2] * d);
             };
-            bool far = neighbours(9) < 3;
+            bool sparseArea = neighbours(9) < 3;
             int first = 1;
-            if (far) {
+            if (sparseArea) {
                 int last = 120;
                 while (first < last) {
                     int mid = (first + last) / 2;
@@ -787,7 +787,7 @@ static vector<Ellipsoid> supplement(const vector<V> &centers, const vector<EdgeC
             if (z <= 0)
                 continue;
             auto color = ref.rgb.at<cv::Vec3b>(v, u);
-            double best = far ? 19.6 : 19.;
+            double best = sparseArea ? 19.6 : 19.;
             double depth = 0;
             auto basePt = f.eye + ray * z;
             int tried = 0;
@@ -795,13 +795,13 @@ static vector<Ellipsoid> supplement(const vector<V> &centers, const vector<EdgeC
                 bool wide = k >= primary;
                 // Large changes of perspective are useful only where a nearer pair
                 // failed. Require a textured patch and an unambiguous correlation.
-                if (wide && (depth || !far || u < 2 || v < 2 || u >= f.w - 2 || v >= f.h - 2))
+                if (wide && (depth || !sparseArea || u < 2 || v < 2 || u >= f.w - 2 || v >= f.h - 2))
                     break;
                 auto &mate = mates[k];
                 auto &other = frames[mate.second];
                 auto &g = other.camera;
                 auto q = g.project(basePt);
-                double border = far ? -21 : 2;
+                double border = sparseArea ? -21 : 2;
                 if (q[2] < .1 * band.height || q[0] < border || q[1] < border || q[0] >= g.w - border ||
                     q[1] >= g.h - border)
                     continue;
@@ -827,7 +827,7 @@ static vector<Ellipsoid> supplement(const vector<V> &centers, const vector<EdgeC
                     {std::abs(right.x), std::abs(right.y), std::abs(down.x), std::abs(down.y), 1});
                 if (pad > 6)
                     continue;
-                int extent = wide ? 40 : (far ? 23 : 3);
+                int extent = wide ? 40 : (sparseArea ? 23 : 3);
                 double match = 1.e10, runner = 1.e10, candidate = 0;
                 int lastX = -1, lastY = -1;
                 if (wide)
@@ -882,7 +882,7 @@ static vector<Ellipsoid> supplement(const vector<V> &centers, const vector<EdgeC
                             runner = std::min(runner, loss);
                         continue;
                     }
-                    loss += std::abs(delta) * (far ? .82 : 1.4);
+                    loss += std::abs(delta) * (sparseArea ? .82 : 1.4);
                     if (loss < best) {
                         best = loss;
                         depth = z + offset;
@@ -892,7 +892,7 @@ static vector<Ellipsoid> supplement(const vector<V> &centers, const vector<EdgeC
                     depth = candidate;
                     break;
                 }
-                if (best < 6 || ++tried >= (wide ? 7 : (far ? 5 : 3)))
+                if (best < 6 || ++tried >= (wide ? 7 : (sparseArea ? 5 : 3)))
                     break;
             }
             if (!depth)
@@ -902,7 +902,7 @@ static vector<Ellipsoid> supplement(const vector<V> &centers, const vector<EdgeC
             if (p.p[2] < band.low || p.p[2] > band.high)
                 continue;
             p.rgb = V(color[2], color[1], color[0]) / 255.;
-            (far ? rim : out).push_back(p);
+            (sparseArea ? rim : out).push_back(p);
         }
     // Preserve scarce multi-view samples at the ends of a strip. The
     // uniform per-camera budget is reserved for already populated areas.
@@ -1214,8 +1214,8 @@ void optimize(Scene &s, const Job &job) {
             require(!bgr.empty(), "找不到训练影像 " + f.file);
             // Stereo keeps a low-pass filtered level near the training resolution.
             // Resampling it with another box filter suppresses one-pixel roof lines.
-            bool near = strip && bgr.cols > f.w && bgr.cols < f.w * 1.45;
-            cv::resize(bgr, img, {f.w, f.h}, 0, 0, near ? cv::INTER_CUBIC : cv::INTER_AREA);
+            bool nearNative = strip && bgr.cols > f.w && bgr.cols < f.w * 1.45;
+            cv::resize(bgr, img, {f.w, f.h}, 0, 0, nearNative ? cv::INTER_CUBIC : cv::INTER_AREA);
             cv::cvtColor(img, img, cv::COLOR_BGR2RGB);
             img.convertTo(img, CV_32F, 1. / 255);
         }

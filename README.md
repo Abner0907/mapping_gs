@@ -233,6 +233,37 @@ PROJECT 指含 project.json 的项目目录，BATCH 指具体 runs 子目录。�
 - 多光谱输入绿、红、红边、近红外四波段或另外含第一波段蓝光的五波段 TIFF。用增益和偏移校正至反射率，再生成 NDVI、GNDVI、LCI、NDRE、OSAVI，可另选单波段图，五波段时可选 RGB 真彩色图。热红外任务除支持 DJI R-JPEG 外，还能输入已标定或能线性换算为摄氏温度的单波段 TIFF。标定使用 GDAL 波段比例和偏移叠加界面乘数与偏移。单幅上限 3600 万像素。色带按钮切换伪彩色，点击栅格读取数值。单波段成果可选坐标点、折线或投影面积，右键结束线面，统计有效像元的最小值、最大值与均值。未带米制或可换算投影时按像素量距量面。源 EPSG 用于补充已具地理变换的栅格标识，不重投影。普通 JPEG 的灰度不代表温度。
 - 首页默认使用 [Natural Earth 陆地轮廓](https://www.naturalearthdata.com/downloads/110m-physical-vectors/) 和简化的内置城市表。搜索框右侧文件夹按钮可载入 UTF-8 地名库，每行按地名、经度、纬度排列，用英文逗号分隔。左侧按钮恢复内置库。默认离线。卫星和路网底图各自记忆有权限使用的 XYZ 地址，按 Shift 选择时可修改。主动选择联网图层时会向 [OpenStreetMap](https://www.openstreetmap.org/copyright) 或填写的 HTTPS XYZ 服务请求可视区域瓦片。地图仅用于概览。
 
+## GitHub Actions 双平台构建
+
+[Build Mapping GS](.github/workflows/build.yml) 在推送 Git 标签时启动，也可在 GitHub 的 Actions 页面选择分支并点击 Run workflow。工作流只读仓库、上传构建产物，不会推送标签或自动发布 Release。下载文件在该次运行的 Artifacts 区域。
+
+| 运行器 | 下载后使用 | 编译环境 |
+| --- | --- | --- |
+| Windows x64 | 将 Windows 便携 ZIP 完整解压，再打开 mapping_gs.exe。请保留同目录的 DLL、plugins、share 和 qt.conf。 | Visual Studio 2022、Qt 6、Ninja、conda-forge |
+| Ubuntu 24.04 x86_64 | 解开下载的归档，在含有 deb 文件的目录运行 `sudo apt install ./MappingGS-*.deb`，再从应用菜单或命令行 `mapping_gs` 启动。 | GCC、Qt 6、Ninja、CPack |
+
+### 发布新版本
+
+先将改动，包括 .github/workflows、ci、cmake 和 assets 目录，提交到 GitHub 仓库。再给包含工作流的提交打一个新标签。假设远程名为 origin，当前分支为 master，下一版使用 v1.0.3，可执行以下命令。
+
+```bash
+git push origin master
+git tag -a v1.0.3 -m "Mapping GS v1.0.3"
+git push origin v1.0.3
+```
+
+之前推送的标签不会因新增工作流而重新触发。标签以字母或数字开头，可含字母、数字、点、短横线、下划线和加号。推荐 `v1.2.3` 或 `v1.2.3-rc.1`，避免斜线和空格。标签构建优先使用本次推送的标签。手动分支构建和本机配置使用 `git describe --tags --always`。无 Git 信息时使用 `0.0.0-dev`。源码压缩包可传 `-DMAPPING_VERSION=v1.2.3`，恢复自动检测传 `-DMAPPING_VERSION=`。
+
+标题栏、任务库、帮助、用户中心、集群节点、重建质量报告和 `mapping_gs --version` 使用同一版本。Windows 文件属性保留完整标签，数字字段使用三段版本。Ubuntu 包管理器使用去掉 v 前缀的版本，例如 v1.2.3-rc.1 对应 1.2.3~rc.1。
+
+### 构建范围和检查
+
+两端从 [NVIDIA CUDA 12.9.1 组件清单](https://developer.download.nvidia.com/compute/cuda/redist/redistrib_12.9.1.json)选择编译器、静态运行库和 CCCL，下载后核对 SHA-256。无需在运行器安装显卡驱动。用户设备需要可用的 NVIDIA 驱动才能使用 CUDA，自动模式可回退到 CPU。无 GPU 的托管运行器会跳过 CUDA 数值测试。
+
+Ubuntu 使用系统安装包解析运行库。Windows 用 [依赖清单](ci/windows-deps.txt) 创建独立环境，收集可执行文件和 Qt 插件依赖的 DLL 及 GDAL、PROJ 数据。两个平台在上传前检查已打包程序的版本、语言和九张合成航片重建。Windows 验证时从 PATH 移除开发环境。测试失败会中止对应平台的上传。
+
+工作流不读取本机 .sdk、RTK 原片或项目库。依赖未入库的 DJI 热红外 SDK、I3S/LEPCC 源码等扩展不会随包分发。Ubuntu 建议安装 RTKLIB 和 OpenSceneGraph。Windows 包不带这两套外部工具及 VTK 网格简化模块。
+
 ## 编译和测试
 
 I3S 输出使用本机 .sdk/i3s.tar.gz 和 .sdk/lepcc.tar.gz，来源为 [Esri i3s-lib](https://github.com/Esri/i3s-lib) 和 [LEPCC](https://github.com/Esri/lepcc)。需安装 zlib、libpng、libjpeg 和 RapidJSON 开发文件。构建时仅在解包目录扩展逐角点颜色输入，授权文本安装到 share/licenses。缺少源码包时不构建此格式。

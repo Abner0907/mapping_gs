@@ -9,7 +9,7 @@
 #include <QUuid>
 #include <QNetworkInterface>
 #include <QCryptographicHash>
-#include <sys/file.h>
+#include <QCoreApplication>
 namespace mg {
 namespace {
 QString board(QString root) {
@@ -214,7 +214,7 @@ Json sharedNode() {
             {"cpu", QSysInfo::currentCpuArchitecture()},
             {"logical", QThread::idealThreadCount()},
             {"ip", ips.join(", ")},
-            {"version", "0.2"},
+            {"version", QCoreApplication::applicationVersion()},
             {"device", deviceLabel(0)},
             {"workers", QSettings().value("workers", 6).toInt()},
             {"heartbeat", QDateTime::currentMSecsSinceEpoch()}};
@@ -271,7 +271,7 @@ bool sharedNext(QString share, QString node, std::atomic_bool *stop) {
         QFile lock(file + ".lock");
         if (QFileInfo(lock.fileName()).isSymLink() || !lock.open(QFile::ReadWrite))
             continue;
-        if (flock(lock.handle(), LOCK_EX | LOCK_NB)) {
+        if (!tryFileLock(lock)) {
             try {
                 if (offerHelp(share, file, stop))
                     return true;

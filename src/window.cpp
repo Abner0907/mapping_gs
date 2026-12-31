@@ -140,7 +140,7 @@ static QString css() {
  )css";
 }
 Window::Window(QString root) : workspace(root) {
-    setWindowTitle("Mapping GS  ·  测绘与三维重建");
+    setWindowTitle("Mapping GS " + QCoreApplication::applicationVersion() + "  ·  测绘与三维重建");
     setWindowIcon(logo());
     setAcceptDrops(true);
     setMinimumSize(1040, 680);
@@ -165,6 +165,7 @@ Window::Window(QString root) : workspace(root) {
     icon->setPixmap(logo().pixmap(29, 29));
     homeLogo->addWidget(icon);
     homeLogo->addWidget(label("MAPPING GS", "brand"));
+    homeLogo->addWidget(label(QCoreApplication::applicationVersion(), "fine"));
     line->addWidget(brand);
     line->addSpacing(14);
     back = glyph("back", "返回任务库", [this] { leave(); });
@@ -359,6 +360,10 @@ Window::Window(QString root) : workspace(root) {
     auto showHelp = [this] {
         auto f = QCoreApplication::applicationDirPath() + "/../README.md";
         if (!QFileInfo::exists(f))
+            f = QCoreApplication::applicationDirPath() + "/README.md";
+        if (!QFileInfo::exists(f))
+            f = QCoreApplication::applicationDirPath() + "/../share/doc/mapping-gs/README.md";
+        if (!QFileInfo::exists(f))
             f = QDir::current().filePath("README.md");
         QDialog help(this);
         help.setWindowTitle(uiText("使用帮助与诊断"));
@@ -371,7 +376,7 @@ Window::Window(QString root) : workspace(root) {
         layout.addWidget(&query);
         layout.addWidget(&list);
         QStringList entries{
-            "关于 Mapping GS 0.2 · "
+            "关于 Mapping GS " + QCoreApplication::applicationVersion() + " · "
             "隐私说明\n测绘和训练在本地运行。联网底图会向所选服务发送瓦片坐标，偏好设置可关闭。不自"
             "动上传航片或模型。",
             "拍摄点近似共线？\n先核对 POS 和焦距，跨航带任务可选择 RootSIFT "
@@ -468,7 +473,7 @@ Window::Window(QString root) : workspace(root) {
         QVBoxLayout layout(&panel);
         layout.setContentsMargins(18, 20, 18, 20);
         layout.addWidget(label("用户中心", "h1"));
-        layout.addWidget(label("Mapping GS  0.2", "fine"));
+        layout.addWidget(label("Mapping GS  " + QCoreApplication::applicationVersion(), "fine"));
         int pending = 0;
         auto read = QSettings().value("notices/read").toStringList();
         for (const auto key : {"notices/catalogue", "notices/news"})

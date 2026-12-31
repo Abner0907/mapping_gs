@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Mapping GS
+Comment=Photogrammetry and 3D Gaussian splatting
+Comment[zh_CN]=航测与高斯泼溅三维重建
+Exec=mapping_gs
+Icon=mapping-gs
+Terminal=false
+Categories=Graphics;Science;Geography;

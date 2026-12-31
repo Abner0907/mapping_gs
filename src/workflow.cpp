@@ -12,11 +12,12 @@ QString uiText(const QString &source) {
     if (!column || column >= 9 || column < 0)
         return source;
     static const auto dictionary = [] {
-        const char *table =
-#include "languages.inc"
-            ;
+        static const unsigned char bytes[] = {
+#include "language-data.inc"
+        };
+        const auto table = QString::fromUtf8(reinterpret_cast<const char *>(bytes), sizeof(bytes));
         QHash<QString, QStringList> rows;
-        for (auto line : QString::fromUtf8(table).split('\n', Qt::SkipEmptyParts)) {
+        for (auto line : table.split('\n', Qt::SkipEmptyParts)) {
             auto parts = line.split('|');
             if (parts.size() == 9)
                 rows.insert(parts.front(), parts);
@@ -262,7 +263,7 @@ static void showQualityReport(QWidget *parent, QString folder) {
         }
     }
     auto params = page("软件参数");
-    fields(params, {"训练后端", "高斯质量", "训练迭代", "细分评估视角", "高斯颜色", "优化耗时 (ms)",
+    fields(params, {"软件版本", "训练后端", "高斯质量", "训练迭代", "细分评估视角", "高斯颜色", "优化耗时 (ms)",
                     "分类网格边长", "长度单位", "模型原点"});
     auto setting = [&](QString key, QString name, double scale = 1.) {
         if (saved[key].toDouble() > 0)

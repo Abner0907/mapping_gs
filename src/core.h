@@ -22,6 +22,7 @@ using Pixel = cv::Point2d;
 using Json = QJsonObject;
 using Array = QJsonArray;
 using std::vector;
+bool tryFileLock(QFile &file);
 inline void require(bool ok, QString message) {
     if (!ok)
         throw std::runtime_error(message.toStdString());

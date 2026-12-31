@@ -1388,15 +1388,15 @@ Array crowns(QString file, Json plan, bool seeded) {
         int x = index % w, y = index / w;
         auto pos = world(x, y);
         auto i = qint64(std::floor(pos.x() / spacing)), j = qint64(std::floor(pos.y() / spacing));
-        bool near = false;
+        bool tooClose = false;
         for (int dx = -1; dx <= 1; ++dx)
             for (int dy = -1; dy <= 1; ++dy) {
                 auto it = occupied.find({i + dx, j + dy});
                 if (it != occupied.end())
                     for (auto &p : it->second)
-                        near |= QLineF(p, pos).length() < spacing;
+                        tooClose |= QLineF(p, pos).length() < spacing;
             }
-        if (near)
+        if (tooClose)
             continue;
         if (seeded) {
             auto found = std::find_if(seeds.begin(), seeds.end(), [&](QPointF p) {

@@ -89,10 +89,10 @@ std::optional<QPointF> aircraftGga(QByteArray row) {
     return p;
 }
 Map::Map() {
-    static const char data[] =
+    static const unsigned char data[] = {
 #include "land.inc"
-        ;
-    for (auto feature : QJsonDocument::fromJson(QByteArray::fromRawData(data, sizeof(data) - 1))
+    };
+    for (auto feature : QJsonDocument::fromJson(QByteArray::fromRawData(reinterpret_cast<const char *>(data), sizeof(data)))
                             .object()["features"]
                             .toArray()) {
         auto geom = feature.toObject()["geometry"].toObject();

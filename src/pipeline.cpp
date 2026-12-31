@@ -11,7 +11,6 @@
 #include <zip.h>
 #include <QSettings>
 #include <QTemporaryDir>
-#include <sys/file.h>
 #include <QCoreApplication>
 
 namespace mg {
@@ -67,7 +66,7 @@ QString migrateProject(QString source, QString parent) {
     require(!QFileInfo::exists(out) && !QFileInfo(out).isSymLink(), "目标项目已存在");
     QFile lock(path(old, ".mappinggs.lock"));
     require(!QFileInfo(lock.fileName()).isSymLink() && lock.open(QFile::ReadWrite) &&
-                flock(lock.handle(), LOCK_EX | LOCK_NB) == 0,
+                tryFileLock(lock),
             "无法锁定项目，请先停止重建");
     require(!load(path(old, "project.json")).isEmpty(), "项目清单无效");
     QString cache = cacheRoot(old), next = cacheRoot(out);
@@ -225,7 +224,7 @@ static QString key(const Job &job) {
 Json run(Job j) {
     QFile lock(path(j.dir, ".mappinggs.lock"));
     require(!QFileInfo(lock.fileName()).isSymLink() && lock.open(QFile::ReadWrite), "任务目录不可写");
-    require(flock(lock.handle(), LOCK_EX | LOCK_NB) == 0, "同一项目已有任务运行");
+    require(tryFileLock(lock), "同一项目已有任务运行");
     QElapsedTimer elapsed;
     elapsed.start();
     cv::setNumThreads(j.workers());
@@ -674,6 +673,7 @@ Json run(Job j) {
     if (cfg["gs"].toBool() && !atOnly && type <= 1)
         stats["高斯质量"] = QStringList{"预览", "高", "极高"}[j.quality()];
     stats["项目"] = cfg["name"].toString();
+    stats["软件版本"] = QCoreApplication::applicationVersion();
     stats["完成时间"] = stamp();
     stats["耗时 (s)"] = elapsed.elapsed() / 1000.;
     stats["主成果"] = primary;

@@ -1,0 +1,87 @@
+name: Build Mapping GS
+run-name: Mapping GS · ${{ github.ref_name }}
+
+on:
+  push:
+    tags: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }} x64
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: Ubuntu-24.04
+          - os: windows-2022
+            platform: Windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      QT_QPA_PLATFORM: offscreen
+      MAPPING_ARCH: "75-real;80-real;86-real;89-real;90-real;120-real;120-virtual"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install Ubuntu dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ninja-build pkg-config dpkg-dev qt6-base-dev qt6-qpa-plugins \
+            libopencv-dev libgdal-dev gdal-data proj-data libexif-dev libzip-dev \
+            libheif-dev liblaszip-dev libassimp-dev libvtk9-dev fonts-noto-cjk
+
+      - name: Install Windows dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & "$env:CONDA\Scripts\conda.exe" create --yes --override-channels -c conda-forge --solver libmamba --prefix C:\mgs-deps --file ci/windows-deps.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Set up CUDA compiler and static runtime
+        run: python ci/cuda.py
+
+      - name: Build, test and package Ubuntu
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DMAPPING_CUDA=ON -DMAPPING_ARCH="$MAPPING_ARCH"
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure --timeout 600
+          cpack --config build/CPackConfig.cmake -G DEB -B dist
+          sudo dpkg -i dist/*.deb
+          python ci/check_package.py /usr/bin/mapping_gs
+
+      - name: Build, package and test Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call ci\windows.cmd
+
+      - name: Read verified package version
+        id: package
+        shell: bash
+        run: echo "version=$(tr -d '\r\n' < build/VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload ${{ matrix.platform }} package
+        uses: actions/upload-artifact@v7
+        with:
+          name: MappingGS-${{ steps.package.outputs.version }}-${{ matrix.platform }}-x64
+          path: |
+            dist/*.deb
+            dist/*.zip
+          if-no-files-found: error
+          compression-level: 0

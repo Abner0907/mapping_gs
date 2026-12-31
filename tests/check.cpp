@@ -22,6 +22,14 @@ int main(int argc, char **argv) {
     try {
         QTemporaryDir root;
         {
+            QFile owner(root.filePath("exclusive.lock"));
+            QFile peer(owner.fileName());
+            require(owner.open(QIODevice::ReadWrite) && peer.open(QIODevice::ReadWrite) &&
+                        tryFileLock(owner) && !tryFileLock(peer), "任务锁应互斥");
+            owner.close();
+            require(tryFileLock(peer), "文件关闭后应能重新获得任务锁");
+        }
+        {
             QTemporaryDir dest;
             QDir dir(dest.path());
             require(dir.mkpath("logs"), "日志目录失败");

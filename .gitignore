@@ -1,6 +1,13 @@
 /build*/
+/dist/
+/stage/
+/ci/__pycache__/
 /.sdk/
 /bin/
 /demo/
 *.user
 /lib/liblaszip.so.8
+/lib/mapping-gs/
+/share/applications/mapping-gs.desktop
+/share/pixmaps/mapping-gs.png
+/share/doc/mapping-gs/

@@ -67,9 +67,9 @@ QStringList Clip::extract(QString folder, int first, int last, double interval,
             picked = i;
             continue;
         }
-        cv::Mat small, gray, lap;
-        cv::resize(frame, small, {256, 144}, 0, 0, cv::INTER_AREA);
-        cv::cvtColor(small, gray, cv::COLOR_BGR2GRAY);
+        cv::Mat downsampled, gray, lap;
+        cv::resize(frame, downsampled, {256, 144}, 0, 0, cv::INTER_AREA);
+        cv::cvtColor(downsampled, gray, cv::COLOR_BGR2GRAY);
         cv::Laplacian(gray, lap, CV_32F);
         cv::Scalar mu, sd;
         cv::meanStdDev(lap, mu, sd);

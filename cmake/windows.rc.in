@@ -1,0 +1,25 @@
+#include <winver.h>
+1 VERSIONINFO
+ FILEVERSION @MAPPING_FILE_VERSION@,0
+ PRODUCTVERSION @MAPPING_FILE_VERSION@,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Mapping GS\0"
+      VALUE "FileVersion", "@MAPPING_VERSION@\0"
+      VALUE "ProductName", "Mapping GS\0"
+      VALUE "ProductVersion", "@MAPPING_VERSION@\0"
+      VALUE "OriginalFilename", "mapping_gs.exe\0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END
