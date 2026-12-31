@@ -235,24 +235,38 @@ PROJECT 指含 project.json 的项目目录，BATCH 指具体 runs 子目录。�
 
 ## GitHub Actions 双平台构建
 
-[Build Mapping GS](.github/workflows/build.yml) 在推送 Git 标签时启动，也可在 GitHub 的 Actions 页面选择分支并点击 Run workflow。工作流只读仓库、上传构建产物，不会推送标签或自动发布 Release。下载文件在该次运行的 Artifacts 区域。
+推送 Git 标签后，[Build Mapping GS](.github/workflows/build.yml) 构建并测试 Windows 和 Ubuntu。两端都成功后，工作流会把 Windows 便携 ZIP 和 Ubuntu DEB 直接附到[该仓库的 Releases](https://github.com/Abner0907/mapping_gs/releases) 的对应版本下，在 Assets 中可分别下载。原始构建产物仍保留在 Actions 的 Artifacts 区域。
+
+手动选择分支并点击 Run workflow 时，留空 `publish_run_id` 可只构建和测试。只有发布任务拥有 `contents: write` 权限，使用 GitHub 自动提供的令牌。仓库或组织策略需要允许该权限。
 
 | 运行器 | 下载后使用 | 编译环境 |
 | --- | --- | --- |
 | Windows x64 | 将 Windows 便携 ZIP 完整解压，再打开 mapping_gs.exe。请保留同目录的 DLL、plugins、share 和 qt.conf。 | Visual Studio 2022、Qt 6、Ninja、conda-forge |
-| Ubuntu 24.04 x86_64 | 解开下载的归档，在含有 deb 文件的目录运行 `sudo apt install ./MappingGS-*.deb`，再从应用菜单或命令行 `mapping_gs` 启动。 | GCC、Qt 6、Ninja、CPack |
+| Ubuntu 24.04 x86_64 | 在下载的 DEB 所在目录运行 `sudo apt install ./MappingGS-*.deb`，再从应用菜单或命令行 `mapping_gs` 启动。 | GCC、Qt 6、Ninja、CPack |
 
 ### 发布新版本
 
-先将改动，包括 .github/workflows、ci、cmake 和 assets 目录，提交到 GitHub 仓库。再给包含工作流的提交打一个新标签。假设远程名为 origin，当前分支为 master，下一版使用 v1.0.3，可执行以下命令。
+先提交工作流和待发布的源代码，再给该提交打新标签。以下示例使用分支 `master` 和尚未使用的标签 `v1.0.9`。
 
 ```bash
 git push origin master
-git tag -a v1.0.3 -m "Mapping GS v1.0.3"
-git push origin v1.0.3
+git tag -a v1.0.9 -m "Mapping GS v1.0.9"
+git push origin v1.0.9
 ```
 
-之前推送的标签不会因新增工作流而重新触发。标签以字母或数字开头，可含字母、数字、点、短横线、下划线和加号。推荐 `v1.2.3` 或 `v1.2.3-rc.1`，避免斜线和空格。标签构建优先使用本次推送的标签。手动分支构建和本机配置使用 `git describe --tags --always`。无 Git 信息时使用 `0.0.0-dev`。源码压缩包可传 `-DMAPPING_VERSION=v1.2.3`，恢复自动检测传 `-DMAPPING_VERSION=`。
+新建版本时，带 `-alpha`、`-beta`、`-rc` 或 `-pre` 的标签标记为预发布。相同标签再次发布时保留已有的同名安装包，只补齐缺少的文件，并发布该标签的草稿。要替换已发布的二进制文件，请使用新标签。
+
+### 补发已有标签的安装包
+
+旧标签不会自动触发新工作流。若此前双平台标签构建成功且两个 Artifacts 都未过期，可以直接补发。
+
+1. 在 Actions 打开原来成功的 Build Mapping GS 运行，复制网址中 `/actions/runs/` 后的数字 ID。
+2. 在 Actions → Build Mapping GS → Run workflow 选择含新版工作流的分支，把这个数字填入 `publish_run_id` 后运行。
+3. 工作流跳过编译，核对原运行的仓库、工作流、事件、执行结果及标签对应的提交，再下载两个安装包。缺少任一安装包或标签已移动时会停止发布。成功后可从运行摘要跳转到 Release。
+
+### 版本号
+
+标签以字母或数字开头，可含字母、数字、点、短横线、下划线和加号。推荐 `v1.2.3` 或 `v1.2.3-rc.1`，避免斜线和空格。标签构建优先使用本次推送的标签。手动分支构建和本机配置使用 `git describe --tags --always`。无 Git 信息时使用 `0.0.0-dev`。源码压缩包可传 `-DMAPPING_VERSION=v1.2.3`，恢复自动检测传 `-DMAPPING_VERSION=`。
 
 标题栏、任务库、帮助、用户中心、集群节点、重建质量报告和 `mapping_gs --version` 使用同一版本。Windows 文件属性保留完整标签，数字字段使用三段版本。Ubuntu 包管理器使用去掉 v 前缀的版本，例如 v1.2.3-rc.1 对应 1.2.3~rc.1。
 

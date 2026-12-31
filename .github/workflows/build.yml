@@ -5,12 +5,18 @@ on:
   push:
     tags: ['**']
   workflow_dispatch:
+    inputs:
+      publish_run_id:
+        description: 'Optional: publish packages from a successful tag run ID instead of building'
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: ${{ !github.event.deleted && !inputs.publish_run_id }}
     name: ${{ matrix.platform }} x64
     strategy:
       fail-fast: false
@@ -90,3 +96,88 @@ jobs:
             dist/*.zip
           if-no-files-found: error
           compression-level: 0
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'push' && github.ref_type == 'tag' && needs.build.result == 'success') ||
+       (github.event_name == 'workflow_dispatch' && inputs.publish_run_id != '' && needs.build.result == 'skipped'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: mapping-gs-release-${{ inputs.publish_run_id || github.run_id }}
+      cancel-in-progress: false
+    env:
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN: ${{ inputs.publish_run_id || github.run_id }}
+    steps:
+      - name: Verify source run and tag
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          commit="$GITHUB_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$BUILD_RUN" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Expected a numeric Actions run ID"; exit 1; }
+            run=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN")
+            jq -e --arg repo "$GH_REPO" '
+              .path == ".github/workflows/build.yml" and .event == "push" and
+              .head_repository.full_name == $repo and .conclusion == "success"
+            ' <<<"$run" >/dev/null || { echo "::error::Expected a successful Mapping GS tag build"; exit 1; }
+            tag=$(jq -er '.head_branch' <<<"$run")
+            commit=$(jq -er '.head_sha' <<<"$run")
+          fi
+          [[ "$tag" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || { echo "::error::Invalid tag"; exit 1; }
+          current=$(gh api "repos/$GH_REPO/commits/tags/$tag" --jq .sha)
+          [[ "$current" == "$commit" ]] || { echo "::error::Tag has moved since this build"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Download packages from the verified build
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.BUILD_RUN }}
+          pattern: MappingGS-${{ steps.source.outputs.tag }}-*-x64
+          merge-multiple: true
+          path: packages
+
+      - name: Publish Windows ZIP and Ubuntu DEB
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          set -euo pipefail
+          files=("packages/MappingGS-$TAG-Windows-x64.zip" "packages/MappingGS-$TAG-Ubuntu-24.04-x86_64.deb")
+          for file in "${files[@]}"; do
+            [[ -f "$file" && -s "$file" ]] || { echo "::error::Missing package $file"; exit 1; }
+          done
+
+          if release=$(gh release view "$TAG" --json assets,isDraft); then
+            # A retry can fill gaps without deleting already published downloads.
+            missing=()
+            for file in "${files[@]}"; do
+              if ! jq -e --arg name "${file##*/}" 'any(.assets[]; .name == $name and .size > 0)' <<<"$release" >/dev/null; then
+                missing+=("$file")
+              fi
+            done
+            if (( ${#missing[@]} )); then
+              gh release upload "$TAG" "${missing[@]}"
+            fi
+            if jq -e .isDraft <<<"$release" >/dev/null; then
+              gh release edit "$TAG" --draft=false
+            fi
+          else
+            flags=()
+            if [[ "$TAG" =~ -(alpha|beta|rc|pre) ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" --verify-tag --title "Mapping GS $TAG" --generate-notes "${flags[@]}" "${files[@]}"
+          fi
+          echo "[Mapping GS $TAG]($GITHUB_SERVER_URL/$GH_REPO/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
