@@ -35,6 +35,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Test package verification environment
+        run: python -m unittest discover -s ci -p "test_check_package.py" -v
+
       - name: Install Ubuntu dependencies
         if: runner.os == 'Linux'
         run: |
