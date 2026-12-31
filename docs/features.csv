@@ -80,24 +80,24 @@
 79,坐标与控制点,七参数转换,选择经纬高或投影坐标输入方式,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,同名点工具支持输入或导入坐标、经纬度投影、七参数拟合、残差与参数 JSON 往返
 80,坐标与控制点,七参数转换,计算转换参数并检查结果,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,同名点工具支持输入或导入坐标、经纬度投影、七参数拟合、残差与参数 JSON 往返
 81,坐标与控制点,七参数转换,保存或导入转换参数,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,同名点工具支持输入或导入坐标、经纬度投影、七参数拟合、残差与参数 JSON 往返
-82,坐标与控制点,像控点和约束,导入照片后从空三面板打开,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,可见光预处理面板打开像控点和约束，支持两端点已知距离，其他项目隐藏该入口
-83,坐标与控制点,像控点和约束,在点列表、空三视图、照片库及刺点区之间联动,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,点表、空三俯视图、相机、照片库和放大刺点区联动，选点后标出机位和辅助位置
-84,坐标与控制点,像控点和约束,导入 TXT 或 CSV 点文件并匹配坐标系和数据列,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,TXT、CSV、TSV 选择字段列序、表头行数、源 EPSG 和米制目标 EPSG。局部坐标按同一框架导入
-85,坐标与控制点,像控点和约束,设置控制点参与解算，检查点只用于验证,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
-86,坐标与控制点,像控点和约束,添加、选中或删除点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
-87,坐标与控制点,像控点和约束,筛出带控制点的影像,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,按当前点筛选已刺点照片
-88,坐标与控制点,刺点与检查,在多张照片定位同一实物点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
-89,坐标与控制点,刺点与检查,按素材使用自动像控辅助,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,两幅已定位照片刺点后投影其余机位，基于纹理相关及多参考一致性提出候选，确认后写入
-90,坐标与控制点,刺点与检查,调整刺点并检查重投影误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,双击修正，显示单片像点误差和 RMS。完成空三后查看逐点三轴残差、三维误差与 control.csv
-91,坐标与控制点,刺点与检查,查看三维点误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,双击修正，显示单片像点误差和 RMS。完成空三后查看逐点三轴残差、三维误差与 control.csv
-92,坐标与控制点,刺点与检查,切换是否使用影像 POS 约束,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
-93,坐标与控制点,缩放约束,仅可见光任务可用,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,可见光预处理面板打开像控点和约束，支持两端点已知距离，其他项目隐藏该入口
-94,坐标与控制点,缩放约束,添加已知长度的约束并刺两个端点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
-95,坐标与控制点,缩放约束,填入实际距离，复核端点误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
+82,坐标与控制点,像控点和约束,导入照片后从空三面板打开,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,可见光项目添加至少两张影像后，从预处理面板进入，显示未设置、草稿或已应用状态
+83,坐标与控制点,像控点和约束,在点列表、空三视图、照片库及刺点区之间联动,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,右侧点表和属性、三维空三、下方照片库和左侧原片预览联动。点击相机打开对应照片
+84,坐标与控制点,像控点和约束,导入 TXT 或 CSV 点文件并匹配坐标系和数据列,部分,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,TXT、CSV、TSV 格式预览，跳行、列名、分隔符、精度、已知 EPSG、任意坐标及对应 WGS 84。未支持在像控点导入框直接读自定义 PRJ
+85,坐标与控制点,像控点和约束,设置控制点参与解算，检查点只用于验证,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,控制点按水平与高程精度加权，检查点不参与拟合或平差。用带 1 m 偏差的测试检查点验证
+86,坐标与控制点,像控点和约束,添加、选中或删除点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,＋、−、Ctrl 和 Shift 多选，编辑名称、类型、坐标及精度。支持保存不完整草稿
+87,坐标与控制点,像控点和约束,筛出带控制点的影像,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,分别展示全部、带当前点投影或标记、仅已刺点的照片。位置、名称、导入顺序排序后仍按原图索引保存
+88,坐标与控制点,刺点与检查,在多张照片定位同一实物点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,单击落点和改点，拖动平移，滚轮缩放，方向键换图和换点。黄、蓝、绿标记及自动和手动角标
+89,坐标与控制点,刺点与检查,按素材使用自动像控辅助,部分,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,已有空三后支持单片参考的辅助匹配及黑白对角靶标检测。真实 RTK 纹理匹配与合成靶标通过，缺少外业靶标真值和自动识别率验证
+90,坐标与控制点,刺点与检查,调整刺点并检查重投影误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,显示单片和全点重投影误差，单击修正或删除本片标记。阈值为本地设置
+91,坐标与控制点,刺点与检查,查看三维点误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,同一米制框架内交会后更新三维距离。优化后可查看 control.csv 和 control.json 的逐点残差
+92,坐标与控制点,刺点与检查,切换是否使用影像 POS 约束,部分,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,按点精度和可选 POS 加权。新批次不超过 240 个机位且保存了观测时联合平差，其余采用加权配准。POS 精度沿用项目设置
+93,坐标与控制点,缩放约束,仅可见光任务可用,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,缩放约束与像控点在同一可见光工作区切换，分别保留照片筛选和编辑记录
+94,坐标与控制点,缩放约束,添加已知长度的约束并刺两个端点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,添加后按顺序单击 S 和 E，右键取消本次画线。约束照片列表可返回原片
+95,坐标与控制点,缩放约束,填入实际距离，复核端点误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,输入距离、显示两端较大的重投影误差和距离差。测试 26 m 改为 39 m 后重复优化验证没有叠加缩放
 96,空三与二维,预处理 AT,选择单机或授权的集群计算,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,按本轮范围不核验授权。空三和高斯分别可选本机或集群，以阶段为单位分配，未在多台物理机上联合验证
 97,空三与二维,预处理 AT,按普通、环绕或电力线采集方式选择航线类型,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,可选择普通、环绕、电力线，后者启用几何候选线筛选。未做电力线路独立精度验收
 98,空三与二维,预处理 AT,高低两档特征点密度,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,
-99,空三与二维,预处理 AT,接入像控点和缩放约束,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,可见光预处理面板打开像控点和约束，支持两端点已知距离，其他项目隐藏该入口
+99,空三与二维,预处理 AT,接入像控点和缩放约束,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,工作区内执行空三和优化，可选择复用已有批次。完成后创建新批次并刷新空三和报告
 100,空三与二维,预处理 AT,设置是否输出 XML,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,
 101,空三与二维,预处理 AT,按素材开启 RS 优化,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,按单张相机和航线判断 M4T、M4TD 资格，混合素材只对符合条件的帧进行行偏移估计，按留出观测复核，校正训练和交换影像。用模拟行偏移测试，未验实机滚动快门
 102,空三与二维,预处理 AT,按条件开启禅思 L3 素材优化,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,按 L3 标识、双相机和弱 RTK 情况加强时序和跨带匹配，支持剔除转弯处的短段异常位置约束。实拍 RTK 影像加模拟机型与异常先验，排除 4 个错误先验，51 张定位。缺真实 L3 设备检验
@@ -349,8 +349,8 @@
 348,键盘与鼠标,照片管理,Shift 加左键点选首尾连续照片,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
 349,键盘与鼠标,照片管理,Delete 移除同目录多张照片,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
 350,键盘与鼠标,照片管理,Ctrl + A 导入时全选,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,导入文件窗口 Ctrl+A 选择当前目录筛选后的文件，排除子目录。照片管理按可见列表全选
-351,键盘与鼠标,像控管理,↑ ↓ 换点,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,像控点窗口支持上、下方向键切换点，保留 Ctrl 组合键
-352,键盘与鼠标,像控管理,Tab 切换参数,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,点表内 Tab 及 Shift+Tab 循环切换当前点的点名、X、Y、Z 和检查点列，支持编辑
+351,键盘与鼠标,像控管理,↑ ↓ 换点,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,在刺点视图用 ↑ ↓ 换点、← → 按筛选和排序结果换片，保留 Ctrl 组合键
+352,键盘与鼠标,像控管理,Tab 切换参数,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,点表内 Tab 和 Shift+Tab 循环切换三列。下方属性区按 Tab 在名称、类型、坐标和精度输入项之间移动
 353,键盘与鼠标,标注测量,Tab 换测量对象,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
 354,键盘与鼠标,标注测量,Ctrl + Q 全部展开或收起,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,量算记录按 Ctrl+Q 展开或收起批次、图层与顶点数
 355,键盘与鼠标,标注测量,Shift 加左键点选首尾连续结果,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,

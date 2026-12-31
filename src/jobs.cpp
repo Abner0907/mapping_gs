@@ -876,9 +876,9 @@ void Window::test(QString dest) {
         auto dlg = QApplication::activeModalWidget();
         if (!dlg)
             return;
-        auto t = dlg->findChild<QTableWidget *>();
+        auto t = dlg->findChild<QTableWidget *>("gcpList");
         for (auto b : dlg->findChildren<QPushButton *>())
-            if (t && b->text() == uiText("新增点")) {
+            if (t && b->objectName() == "gcpAdd") {
                 auto start = t->rowCount();
                 b->click();
                 press(t, Qt::Key_Tab);

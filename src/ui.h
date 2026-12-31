@@ -6,6 +6,9 @@
 #include <QFutureWatcher>
 
 namespace mg {
+#ifdef MAPPING_GCP_TESTS
+void checkGround(QString project, QString screenshot);
+#endif
 using Fn = std::function<void()>;
 QString uiText(const QString &source);
 QStringList uiLanguages();
@@ -162,6 +165,8 @@ class View : public QWidget {
     Scene scene;
     std::unique_ptr<Scene> estimated;
     const Scene &visual() const { return estimated ? *estimated : scene; }
+    std::function<void(QPainter &, const Frame &)> atOverlay;
+    std::function<bool(QPointF, const Frame &)> atSelect;
     bool leftOrbit = false;
     bool cameras = true, temporary = false, fitPlane = false;
     int tool = 0;

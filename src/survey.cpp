@@ -187,6 +187,13 @@ void outputHeights(Job &j) {
     int vertical = j.cfg["verticalOut"].toInt();
     if (!vertical)
         return;
+    // GCP heights are already measured in the selected vertical datum. With
+    // POS disabled there are no camera priors to convert from ellipsoidal height.
+    if (!j.cfg["type"].toInt() && !j.cfg["gps"].toBool(true) &&
+        j.cfg["baseline"].toDouble() == 0 && !j.cfg["gcp"].toArray().isEmpty()) {
+        outputReference(j.cfg["epsg"].toInt(), vertical);
+        return;
+    }
     require(!j.cfg["type"].toInt() && j.cfg["gps"].toBool(true), "高程参考系转换需要 WGS84 椭球高 POS");
     require(j.cfg["fusion"].toArray().empty(), "请先统一融合点云与照片的垂直基准，使用导入时高程换算");
     auto ref = outputReference(4326, vertical);

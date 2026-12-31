@@ -601,8 +601,17 @@ void Window::updateActions() {
     for (auto key : {"ppk", "autoFocal"})
         controls[key]->setEnabled(type == 0);
     for (auto b : editBar->findChildren<QPushButton *>())
-        if (b->property("controlPointAction").toBool())
+        if (b->property("controlPointAction").toBool()) {
             b->setVisible(type == 0);
+            b->setEnabled(photos->count() >= 2);
+            auto draft = cfg["controlDraft"].toObject();
+            int n = cfg["gcp"].toArray().size();
+            auto status =
+                draft["pending"].toBool() ? (n ? QString("已应用 + 草稿") : QString("草稿"))
+                : n ? (cfg["baseline"].toDouble() > 0 ? QString("缩放约束") : QString("%1 个点").arg(n))
+                    : QString("未设置");
+            b->setText(uiText("像控点和约束") + "     " + uiText(status) + "   ›");
+        }
     for (auto c : {"dense", "stereo", "cacheStereo"})
         controls[c]->setEnabled(!type);
     for (auto c : {"resume", "adaptive", "quickPolish", "steps", "edgeSupport", "shareDensity"})

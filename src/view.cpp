@@ -331,6 +331,8 @@ void View::paintEvent(QPaintEvent *) {
             p.drawEllipse(a, 3, 3);
         }
     }
+    if (atOverlay)
+        atOverlay(p, f);
     p.setBrush(Qt::NoBrush);
     if (!drawn.empty()) {
         QPolygonF outline;
@@ -437,6 +439,9 @@ void View::regionBounds(bool full) {
 }
 void View::mousePressEvent(QMouseEvent *e) {
     prev = e->position();
+    if (atSelect && e->button() == Qt::LeftButton && e->modifiers() == Qt::NoModifier &&
+        atSelect(prev, camera))
+        return;
     focusPoint = -1;
     translateRegion = false;
     spin.stop();

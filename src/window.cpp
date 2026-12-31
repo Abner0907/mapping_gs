@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "gcp.h"
 #include <QtConcurrent/QtConcurrentRun>
 #include <QNetworkProxy>
 #include "photocompare.h"
@@ -1224,12 +1225,15 @@ QWidget *Window::editor() {
         guarded(this, [this] {
             if (photos->selectedItems().isEmpty())
                 return;
-            if (!cfg["gcp"].toArray().isEmpty()) {
-                require(QMessageBox::question(this, "移除照片", "移除会清空像控点，继续？") ==
-                            QMessageBox::Yes,
-                        "已取消");
-                cfg.remove("gcp");
-                cfg.remove("baseline");
+            if (!cfg["gcp"].toArray().isEmpty() || cfg.contains("controlDraft")) {
+                if (QMessageBox::question(this, "移除照片",
+                                          "同时移除所选照片的刺点，保留其他照片上的标记。若剩余刺点不足"
+                                          "，将停用约束并保留当前草稿。继续？") != QMessageBox::Yes)
+                    return;
+                QSet<int> removed;
+                for (auto item : photos->selectedItems())
+                    removed.insert(photos->row(item));
+                removeGroundPhotos(cfg, photos->count(), removed);
             }
             auto pos = cfg["pos"].toObject();
             auto angles = cfg["angles"].toObject();

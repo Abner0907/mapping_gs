@@ -9,6 +9,7 @@
 #include <numeric>
 #include <opencv2/flann.hpp>
 #include <QDebug>
+#include <QDataStream>
 #include <QRegularExpression>
 
 namespace mg {
@@ -336,7 +337,11 @@ struct BundlePoint {
     vector<BundleObservation> obs;
     V xyz, rhs, delta;
     M inverse;
+    V survey{}, surveyWeight{};
 };
+static void adjustBundle(vector<Frame> &cameras, vector<BundlePoint> &points,
+                         const vector<std::optional<V>> &prior, const Job &job, Json &stats,
+                         bool ground);
 static void bundle(vector<View> &views, vector<Track> &tracks, const vector<std::optional<V>> &centers,
                    const Job &job, Json &stats) {
     vector<V> from, to;
@@ -384,6 +389,20 @@ static void bundle(vector<View> &views, vector<Track> &tracks, const vector<std:
     }
     if (points.size() < 12)
         return;
+    adjustBundle(cameras, points, prior, job, stats, false);
+    for (int i = 0; i < int(views.size()); ++i)
+        if (remap[i] >= 0)
+            views[i].f = cameras[remap[i]];
+    for (auto &t : tracks)
+        t.p = tr(t.p);
+    for (auto &p : points)
+        tracks[p.index].p = p.xyz;
+    stats["平差前 POS RMS (m)"] = tr.rms;
+}
+
+static void adjustBundle(vector<Frame> &cameras, vector<BundlePoint> &points,
+                         const vector<std::optional<V>> &prior, const Job &job, Json &stats,
+                         bool ground) {
     int lens = int(cameras.size()) * 6, N = lens + 1;
     const double sigma = std::clamp(job.cfg["posSigma"].toDouble(.40), .01, 100.);
     double vertical = job.cfg["posSigmaZ"].toDouble();
@@ -427,6 +446,10 @@ static void bundle(vector<View> &views, vector<Track> &tracks, const vector<std:
             }
         for (auto &p : points) {
             auto x = step ? p.xyz + p.delta : p.xyz;
+            if (p.surveyWeight[0] > 0) {
+                auto d = x - p.survey;
+                total += d.dot(p.surveyWeight.mul(d));
+            }
             for (auto &o : p.obs) {
                 double e = err(cam[o.cam], x, o.xy);
                 total += e < 2 ? e * e : 4 * e - 4;
@@ -437,7 +460,7 @@ static void bundle(vector<View> &views, vector<Track> &tracks, const vector<std:
     double last = cost(cameras, 0, false), damping = 1e-4;
     int accepted = 0;
     for (int iter = 0; iter < 28; ++iter) {
-        job.progress(44 + iter / 14, QString("POS 联合平差  %1").arg(iter + 1));
+        job.progress(44 + iter / 14, QString(ground ? "像控点联合平差  %1" : "POS 联合平差  %1").arg(iter + 1));
         cv::Mat1d H(N, N, 0.), rhs(N, 1, 0.);
         H(lens, lens) = lensW;
         rhs(lens) = -lensW * logScale;
@@ -460,8 +483,8 @@ static void bundle(vector<View> &views, vector<Track> &tracks, const vector<std:
                 }
             }
         for (auto &p : points) {
-            M A = M::zeros();
-            p.rhs = {};
+            M A = M::diag(p.surveyWeight);
+            p.rhs = p.surveyWeight.mul(p.survey - p.xyz);
             for (auto &o : p.obs) {
                 auto &f = cameras[o.cam];
                 V q = f.axes * (p.xyz - f.eye);
@@ -544,21 +567,86 @@ static void bundle(vector<View> &views, vector<Track> &tracks, const vector<std:
         } else
             damping *= 8;
     }
-    for (int i = 0; i < int(views.size()); ++i)
-        if (remap[i] >= 0)
-            views[i].f = cameras[remap[i]];
-    for (auto &t : tracks)
-        t.p = tr(t.p);
-    for (auto &p : points)
-        tracks[p.index].p = p.xyz;
-    stats["平差前 POS RMS (m)"] = tr.rms;
-    stats["联合平差迭代"] = accepted;
-    stats["焦距优化倍率"] = std::exp(logScale);
-    stats["POS 先验标准差 (m)"] = sigma;
-    stats["POS 高程标准差 (m)"] = vertical;
+    stats[ground ? "像控点联合平差迭代" : "联合平差迭代"] = accepted;
+    stats[ground ? "像控点焦距优化倍率" : "焦距优化倍率"] = std::exp(logScale);
+    if (std::any_of(prior.begin(), prior.end(), [](auto p) { return p.has_value(); })) {
+        stats["POS 先验标准差 (m)"] = sigma;
+        stats["POS 高程标准差 (m)"] = vertical;
+    }
 }
 
-void reference(Scene &s, const Job &j, const std::set<QString> &excluded) {
+// Refine the similarity around the control centroid so projected coordinates in
+// the millions do not dominate the rotation and scale columns. Checkpoints
+// never enter these normal equations or the control RMS.
+static Similarity controlTransform(const Scene &scene, const Job &job, vector<V> from, vector<V> to,
+                                   const vector<V> &precision, const std::set<QString> &excluded,
+                                   int &priors) {
+    auto t = fit(from, to);
+    const size_t controls = from.size();
+    auto sigma = precision;
+    const auto cfg = job.cfg;
+    int epsg = cfg["epsg"].toInt();
+    if (epsg && cfg["gps"].toBool(true) && cfg["gcpUsePos"].toBool()) {
+        const auto pos = cfg["pos"].toObject();
+        const double xy = std::max(.001, cfg["posSigma"].toDouble(.4));
+        const double z = cfg["posSigmaZ"].toDouble();
+        for (const auto &f : scene.cameras) {
+            if (excluded.count(f.file))
+                continue;
+            auto llh = pos.contains(f.file) ? std::optional<V>(vec(pos[f.file])) : gps(f.file);
+            if (!llh)
+                continue;
+            auto world = projectGPS(*llh, epsg);
+            world[2] += cfg["dz"].toDouble();
+            from.push_back(f.eye);
+            to.push_back(world);
+            sigma.emplace_back(xy, xy, z > 0 ? z : xy);
+            ++priors;
+        }
+    }
+    V pivot{};
+    for (size_t i = 0; i < controls; ++i)
+        pivot += from[i] / double(controls);
+    V center = t(pivot);
+    for (int pass = 0; pass < 12; ++pass) {
+        cv::Mat A(int(3 * from.size()), 7, CV_64F), b(A.rows, 1, CV_64F), d;
+        for (size_t i = 0; i < from.size(); ++i) {
+            V p = t.scale * (t.rotation * (from[i] - pivot));
+            V residual = to[i] - center - p;
+            M spin(0, p[2], -p[1], -p[2], 0, p[0], p[1], -p[0], 0);
+            for (int k = 0; k < 3; ++k) {
+                int row = int(3 * i) + k;
+                double weight = 1. / std::max(.00001, sigma[i][k]);
+                for (int a = 0; a < 3; ++a) {
+                    A.at<double>(row, a) = k == a ? weight : 0.;
+                    A.at<double>(row, 3 + a) = weight * spin(k, a);
+                }
+                A.at<double>(row, 6) = p[k] * weight;
+                b.at<double>(row) = residual[k] * weight;
+            }
+        }
+        require(cv::solve(A, b, d, cv::DECOMP_SVD) && cv::checkRange(d),
+                "像控点加权求解失败，请检查坐标系及精度");
+        V omega(d.at<double>(3), d.at<double>(4), d.at<double>(5));
+        M rotate;
+        cv::Rodrigues(omega, rotate);
+        center += V(d.at<double>(0), d.at<double>(1), d.at<double>(2));
+        t.rotation = rotate * t.rotation;
+        t.scale *= std::exp(std::clamp(d.at<double>(6), -.5, .5));
+        if (cv::norm(d) < 1.e-10)
+            break;
+    }
+    t.translation = center - t.scale * (t.rotation * pivot);
+    double squared = 0;
+    for (size_t i = 0; i < controls; ++i) {
+        auto delta = t(from[i]) - to[i];
+        squared += delta.dot(delta);
+    }
+    t.rms = std::sqrt(squared / controls);
+    return t;
+}
+
+void reference(Scene &s, const Job &j, const std::set<QString> &excluded, bool reportOnly = false) {
     auto cfg = j.cfg;
     auto pos = cfg["pos"].toObject();
     vector<V> src, dst;
@@ -573,13 +661,16 @@ void reference(Scene &s, const Job &j, const std::set<QString> &excluded) {
         double known = cfg["baseline"].toDouble();
         if (known > 0) {
             require(cfg["gcp"].toArray().size() == 2, "距离约束需要两个端点");
-            Job frame = j;
-            frame.cfg.remove("gcp");
-            frame.cfg.remove("baseline");
-            reference(s, frame, excluded);
+            if (j.controlAT.isEmpty()) {
+                Job frame = j;
+                frame.cfg.remove("gcp");
+                frame.cfg.remove("baseline");
+                reference(s, frame, excluded);
+            }
         }
         const auto files = j.photos();
         vector<std::pair<V, V>> checks;
+        vector<V> precision;
         Array residuals;
         double squared = 0;
         int count = 0;
@@ -632,26 +723,50 @@ void reference(Scene &s, const Job &j, const std::set<QString> &excluded) {
             else {
                 src.push_back(p);
                 dst.push_back(target);
+                double xy = point["sigmaXY"].toDouble(.005), z = point["sigmaZ"].toDouble(.005);
+                require(xy > 0 && z > 0, "像控点精度必须为正数");
+                precision.emplace_back(xy, xy, z);
             }
         }
         if (known > 0) {
             double measured = cv::norm(src[1] - src[0]);
             require(measured > 1e-8, "距离约束的两个端点重合");
-            if (s.unit == "u") {
+            const bool metric = s.unit == "m";
+            if (metric) {
+                s.stats["距离检核差 (m)"] = measured - known;
+                s.stats["端点实测距离 (m)"] = measured;
+            }
+            // Keep legacy check-only projects unchanged until a scale constraint
+            // is explicitly applied from the editor.
+            if (!metric || cfg["applyScale"].toBool()) {
                 Similarity t;
                 t.scale = known / measured;
+                if (metric)
+                    t.translation = src[0] * (1. - t.scale);
                 transform(s, t);
                 s.stats["比例"] = t.scale;
                 s.unit = "m";
                 s.stats["已知距离定标 (m)"] = known;
-            } else {
-                s.stats["距离检核差 (m)"] = measured - known;
-                s.stats["端点实测距离 (m)"] = measured;
             }
             s.stats["刺点 RMS (px)"] = std::sqrt(squared / count);
             return;
         }
-        Similarity t = fit(src, dst);
+        Similarity t;
+        if (reportOnly) {
+            // Re-triangulate after adjustment without re-fitting the frame. This
+            // keeps checkpoints independent and avoids reporting constrained XYZ.
+            t.translation = s.origin;
+            double sum = 0;
+            for (size_t i = 0; i < src.size(); ++i) {
+                auto d = t(src[i]) - dst[i];
+                sum += d.dot(d);
+            }
+            t.rms = std::sqrt(sum / src.size());
+        } else {
+            int priors = 0;
+            t = controlTransform(s, j, src, dst, precision, excluded, priors);
+            s.stats["像控联合 POS 数量"] = priors;
+        }
         for (int index = 0; index < residuals.size(); ++index) {
             auto record = residuals.at(index).toObject();
             auto delta = t(vec(record.take("source"))) - vec(record["reference"]);
@@ -672,6 +787,8 @@ void reference(Scene &s, const Job &j, const std::set<QString> &excluded) {
         }
         s.stats["控制点数量"] = int(src.size());
         s.stats["检查点数量"] = int(checks.size());
+        if (reportOnly)
+            return;
         s.unit = "m";
         s.epsg = epsg;
         s.origin = dst.front();
@@ -734,8 +851,128 @@ void reference(Scene &s, const Job &j, const std::set<QString> &excluded) {
         transform(s, t);
     }
 }
+// Observations are corrected image coordinates in sparse.ply order. Each
+// index refers to a located camera in at.json, never to a sorted thumbnail.
+constexpr quint32 tieVersion = 0x4d475301;
+static void groundBundle(Scene &s, const Job &j, const std::set<QString> &excluded,
+                         const QByteArray &ties) {
+    if (!j.cfg.contains("gcpUsePos") || j.cfg["gcp"].toArray().empty() ||
+        j.cfg["baseline"].toDouble() > 0)
+        return;
+    if (ties.isEmpty() || s.cameras.size() > 240) {
+        s.stats["像控点优化方法"] =
+            s.cameras.size() > 240 ? "加权配准（超过 240 台相机）" : "加权配准（旧批次无同名点观测）";
+        return;
+    }
+    QDataStream stream(ties);
+    stream.setFloatingPointPrecision(QDataStream::SinglePrecision);
+    quint32 version, cameras;
+    stream >> version >> cameras;
+    require(version == tieVersion && cameras == s.cameras.size(), "同名点记录不匹配，请重新空三");
+    vector<BundlePoint> points;
+    points.reserve(s.points.size() + j.cfg["gcp"].toArray().size());
+    int terms = 0;
+    for (size_t i = 0; i < s.points.size(); ++i) {
+        BundlePoint p{};
+        p.xyz = s.points[i].p;
+        p.index = i;
+        quint32 n;
+        stream >> n;
+        require(n >= 2 && n <= cameras, "同名点观测数量异常，请重新空三");
+        p.obs.reserve(n);
+        int previous = -1;
+        for (quint32 k = 0; k < n; ++k) {
+            qint32 cam;
+            float x, y;
+            stream >> cam >> x >> y;
+            require(stream.status() == QDataStream::Ok && cam > previous && cam < int(cameras) &&
+                        std::isfinite(x + y) && err(s.cameras[cam], p.xyz, {x, y}) < 20,
+                    "稀疏点与影像观测不一致，请重新空三");
+            previous = cam;
+            BundleObservation o{};
+            o.cam = cam;
+            o.xy = {x, y};
+            p.obs.push_back(o);
+            ++terms;
+        }
+        points.push_back(std::move(p));
+    }
+    require(stream.atEnd(), "多余的同名点记录，请重新空三");
+    const auto photos = j.photos();
+    const auto pos = j.cfg["pos"].toObject();
+    vector<std::optional<V>> prior(cameras);
+    QStringList keys;
+    for (int i = 0; i < int(cameras); ++i) {
+        auto file = s.cameras[i].file;
+        keys.append(QString::number(photos.indexOf(file)));
+        if (!s.epsg || !j.cfg["gcpUsePos"].toBool() || !j.cfg["gps"].toBool(true) ||
+            excluded.count(file))
+            continue;
+        auto llh = pos.contains(file) ? std::optional<V>(vec(pos[file])) : gps(file);
+        if (llh) {
+            auto p = projectGPS(*llh, s.epsg) - s.origin;
+            p[2] += j.cfg["dz"].toDouble();
+            prior[i] = p;
+        }
+    }
+    for (auto entry : j.cfg["gcp"].toArray()) {
+        auto record = entry.toObject();
+        if (record["check"].toBool())
+            continue;
+        BundlePoint p{};
+        p.xyz = p.survey = vec(record["xyz"]) - s.origin;
+        double xy = std::max(.00001, record["sigmaXY"].toDouble(.005)),
+               z = std::max(.00001, record["sigmaZ"].toDouble(.005));
+        p.surveyWeight = V(1. / (xy * xy), 1. / (xy * xy), 1. / (z * z));
+        auto obs = record["uv"].toObject();
+        for (int i = 0; i < int(cameras); ++i) {
+            if (!obs.contains(keys[i]))
+                continue;
+            auto uv = vec(obs[keys[i]]);
+            auto &f = s.cameras[i];
+            BundleObservation o{};
+            o.cam = i;
+            o.xy = f.correctedPixel({uv[0] * f.w - .5, uv[1] * f.h - .5});
+            require(f.project(p.xyz)[2] > 0, "控制点不在相机前方，请检查坐标和 POS 约束");
+            p.obs.push_back(o);
+        }
+        points.push_back(std::move(p));
+    }
+    s.stats["像控点优化方法"] = "同名点与像控点联合平差";
+    s.stats["联合平差同名观测"] = terms;
+    adjustBundle(s.cameras, points, prior, j, s.stats, true);
+    double sum = 0;
+    for (size_t i = 0; i < s.points.size(); ++i) {
+        s.points[i].p = points[i].xyz;
+        for (auto &o : points[i].obs) {
+            double r = err(s.cameras[o.cam], points[i].xyz, o.xy);
+            sum += r * r;
+        }
+    }
+    s.stats["重投影 RMS (px)"] = std::sqrt(sum / terms);
+    reference(s, j, excluded, true);
+}
 } // namespace
-Scene solve(const Job &job) {
+void refineControls(Scene &s, const Job &job, const QByteArray &measurements) {
+    require(!s.cameras.empty() && !s.points.empty() && !job.cfg["gcp"].toArray().isEmpty(),
+            "空三或像控点不完整，无法优化");
+    std::set<QString> excluded;
+    auto rejected = s.stats["排除定位先验的影像"].toArray().toVariantList();
+    for (auto &c : s.cameras)
+        if (rejected.contains(QFileInfo(c.file).fileName()))
+            excluded.insert(c.file);
+    for (auto key :
+         {"像控明细", "控制点 RMS (m)", "检查点 RMS (m)", "刺点 RMS (px)", "控制点数量", "检查点数量",
+          "像控联合 POS 数量", "端点实测距离 (m)", "距离检核差 (m)", "已知距离定标 (m)",
+          "任意坐标系基准", "输出垂直 EPSG", "像控点优化方法", "联合平差同名观测", "像控点联合平差迭代",
+          "像控点焦距优化倍率", "端点 1 重投影 RMS (px)", "端点 2 重投影 RMS (px)", "逐点误差"})
+        s.stats.remove(key);
+    reference(s, job, excluded);
+    groundBundle(s, job, excluded, measurements);
+    s.stats["优化来源空三"] = QFileInfo(job.controlAT).fileName();
+}
+
+Scene solve(const Job &job, QByteArray *measurements) {
     auto files = job.photos();
     int n = files.size();
     require(n >= 2, "空三需要至少两张有重叠和视差的照片");
@@ -1215,6 +1452,18 @@ Scene solve(const Job &job) {
             v.f.rowDrift = v.drift;
             scene.cameras.push_back(v.f);
         }
+    QByteArray ties;
+    QDataStream stream(&ties, QIODevice::WriteOnly);
+    stream.setFloatingPointPrecision(QDataStream::SinglePrecision);
+    bool collect = scene.cameras.size() <= 240 && (measurements || job.cfg.contains("gcpUsePos"));
+    vector<int> remap(views.size(), -1);
+    if (collect) {
+        int camera = 0;
+        for (int i = 0; i < n; ++i)
+            if (views[i].ready)
+                remap[i] = camera++;
+        stream << tieVersion << quint32(camera);
+    }
     double square = 0;
     int obs = 0;
     for (auto &t : tracks) {
@@ -1235,6 +1484,13 @@ Scene solve(const Job &job) {
         obs += int(t.observations.size());
         p.rgb /= double(t.observations.size());
         scene.points.push_back(p);
+        if (collect) {
+            stream << quint32(t.observations.size());
+            for (auto [j, k] : t.observations) {
+                auto uv = views[j].pixel(k);
+                stream << qint32(remap[j]) << float(uv.x) << float(uv.y);
+            }
+        }
     }
     require(scene.points.size() >= 12, "有效三角化点过少");
     scene.stats = {{"输入照片", n},
@@ -1266,6 +1522,9 @@ Scene solve(const Job &job) {
         }
     }
     reference(scene, job, excluded);
+    groundBundle(scene, job, excluded, ties);
+    if (measurements)
+        *measurements = std::move(ties);
     return scene;
 }
 void densify(Scene &s, const Job &j) {

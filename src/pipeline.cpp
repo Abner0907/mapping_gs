@@ -216,7 +216,11 @@ static QString key(const Job &job) {
         p["verticalOut"] = job.cfg["verticalOut"];
     p["origin"] = job.cfg["origin"];
     p["lenses"] = job.cfg["lenses"];
-    p["version"] = job.cfg["gcp"].toArray().isEmpty() ? 4 : 5;
+    p["version"] = job.cfg["gcp"].toArray().isEmpty() ? 4 : 7;
+    if (!job.cfg["gcp"].toArray().isEmpty())
+        p["gcpUsePos"] = job.cfg["gcpUsePos"].toBool();
+    if (job.cfg["baseline"].toDouble() > 0)
+        p["applyScale"] = job.cfg["applyScale"].toBool();
     return QCryptographicHash::hash(QJsonDocument(p).toJson(), QCryptographicHash::Sha256)
         .toHex()
         .left(20);
@@ -304,12 +308,19 @@ Json run(Job j) {
                 nav["已跳过可选 MRK"] = QString::fromUtf8(e.what());
                 j.progress(0, "已跳过可选 MRK · " + QString::fromUtf8(e.what()));
             }
+            // An imported MRK/PPK result must not silently reactivate POS
+            // for local or orthometric controls when the switch is off.
+            if (j.cfg.contains("gcpUsePos") && !j.cfg["gcpUsePos"].toBool() &&
+                !j.cfg["gcp"].toArray().empty() && j.cfg["baseline"].toDouble() == 0)
+                j.cfg["gps"] = false;
             outputHeights(j);
             cfg = j.cfg;
             QString cache = path(cacheRoot(j.dir), key(j));
             QDir().mkpath(cache);
             QString json = path(cache, "scene.json"), data = path(cache, "sparse.ply");
+            QString tieFile = path(cache, "observations.bin");
             if (!j.sourceAT.isEmpty()) {
+                tieFile = path(j.sourceAT, "observations.bin");
                 j.progress(44, "接收共享空三批次");
                 data = path(j.sourceAT, "sparse.ply");
                 s = readCloud(data);
@@ -321,7 +332,28 @@ Json run(Job j) {
                 s = readCloud(data);
                 restore(s, load(json));
             } else {
-                s = solve(j);
+                QByteArray ties;
+                if (!j.controlAT.isEmpty()) {
+                    j.progress(18, "基于已有空三结果优化像控点");
+                    auto previous = load(path(j.controlAT, "settings.json"));
+                    require(previous["photos"].toArray() == cfg["photos"].toArray(),
+                            "照片或顺序已变化，请重新空三");
+                    s = readCloud(path(j.controlAT, "sparse.ply"));
+                    restore(s, load(path(j.controlAT, "at.json")));
+                    QFile source(path(j.controlAT, "observations.bin"));
+                    if (source.exists()) {
+                        require(source.size() <= 512 * 1024 * 1024 && source.open(QIODevice::ReadOnly),
+                                "空三观测文件读取失败，请重新空三");
+                        ties = source.readAll();
+                    }
+                    refineControls(s, j, ties);
+                } else {
+                    s = solve(j, &ties);
+                }
+                QSaveFile observations(tieFile);
+                require(observations.open(QIODevice::WriteOnly) &&
+                            observations.write(ties) == ties.size() && observations.commit(),
+                        "无法保存空三同名点观测");
                 rebase(s, cfg);
                 outputFrame(s, cfg);
                 writePly(data, s, false);
@@ -333,6 +365,8 @@ Json run(Job j) {
             for (auto it = nav.begin(); it != nav.end(); ++it)
                 s.stats[it.key()] = it.value();
             require(QFile::copy(data, path(out, "sparse.ply")), "空三文件复制失败");
+            if (QFileInfo(tieFile).size() > 0)
+                require(QFile::copy(tieFile, path(out, "observations.bin")), "空三观测复制失败");
             cameraReport(s, j, out);
             auto residuals = s.stats.take("像控明细").toArray();
             if (!residuals.isEmpty()) {
@@ -698,9 +732,9 @@ void pack(QString dir, QString out, bool media, bool batches) {
     require(!QFileInfo(out).absoluteFilePath().startsWith(path(dir, "runs/")),
             "不要把任务包写入成果目录");
     if (!media)
-        for (auto k :
-             {"photos", "gridPlan", "flightSamples", "angles", "pos", "fusion", "roi", "meshRoi",
-              "water", "gcp", "baseline", "gnssDir", "ppkStations", "visiblePairs", "trajectory"})
+        for (auto k : {"photos", "gridPlan", "flightSamples", "angles", "pos", "fusion", "roi",
+                       "meshRoi", "water", "gcp", "controlDraft", "gcpUsePos", "applyScale", "baseline",
+                       "gnssDir", "ppkStations", "visiblePairs", "trajectory"})
             cfg.remove(k);
     if (cfg["ppk"].toInt()) {
         cfg["packedPpk"] = cfg["ppk"];

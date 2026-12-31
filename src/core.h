@@ -114,6 +114,8 @@ struct Job {
     QString sourceAT = {};
     // Set only by the queue owner, never from project settings.
     QString pairDirectory = {}, pairBatch = {};
+    // Only the local control editor can request a refinement of a selected batch.
+    QString controlAT = {};
     void progress(int p, const QString &s) const {
         if (stop && stop->load())
             throw std::runtime_error("已停止");
@@ -198,7 +200,8 @@ void prepareCloud(Scene &s, const Job &j);
 void flatten(Scene &s, const Job &j, double scale);
 void writePcd(QString file, const Scene &s);
 void tiles(QString folder, const Scene &s);
-Scene solve(const Job &job);
+Scene solve(const Job &job, QByteArray *measurements = nullptr);
+void refineControls(Scene &scene, const Job &job, const QByteArray &measurements);
 bool stereoDense(Scene &s, const Job &j);
 bool helpDensity(const QString &directory, const Json &item, std::atomic_bool *stop);
 bool helpStereo(Scene &scene, QString directory, int quality, std::atomic_bool *stop);

@@ -448,6 +448,13 @@ int main(int argc, char **argv) {
             win.verifyFolder(QFileInfo(args[2]).absoluteFilePath());
             return 0;
         }
+#ifdef MAPPING_GCP_TESTS
+        if (args.value(1) == "--check-gcp") {
+            app.setProperty("isolated", true);
+            mg::checkGround(args.value(2), args.value(3));
+            return 0;
+        }
+#endif
         if (args.contains("--smoke")) {
             auto gga =
                 mg::aircraftGga("$GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47");

@@ -1,4 +1,5 @@
 #include "compute.h"
+#include "gcp.h"
 #include "photo_stage.h"
 #include <omp.h>
 #include <opencv2/imgcodecs.hpp>
@@ -19,6 +20,43 @@
 #include <assimp/scene.h>
 #endif
 using namespace mg;
+static void checkGroundMatches() {
+    cv::Mat pattern(140, 140, CV_8U, cv::Scalar(128));
+    for (int y = 40; y < 100; ++y)
+        for (int x = 40; x < 100; ++x) {
+            double dx = x - 69.5, dy = y - 69.5;
+            pattern.at<uchar>(y, x) = (dx + .49 * dy) * (dy - .49 * dx) < 0 ? 22 : 235;
+        }
+    QPointF center(.5, .5);
+    auto target = diagonalTarget(pattern, {.54, .52}, 26);
+    require(target && QLineF(*target, center).length() * 140 < 1., "旋转对角靶标定位失败");
+    pattern.setTo(cv::Scalar(92));
+    require(!diagonalTarget(pattern, center, 32), "空白画面错误识别为靶标");
+    cv::RNG rng(52);
+    rng.fill(pattern, cv::RNG::UNIFORM, 0, 255);
+    auto tile = groundPatch(pattern, center, 12);
+    for (auto refs : {vector<cv::Mat>{tile}, vector<cv::Mat>{tile, tile}}) {
+        auto xy = matchGround(pattern, {.57, .48}, refs);
+        require(xy && QLineF(*xy, center).length() * 140 < 1., "纹理同名点定位失败");
+    }
+    GroundPoint a;
+    a.uv = {{"0", Array{.25, .33}}, {"2", Array{.44, .5}}, {"3", Array{.51, .7}}};
+    a.automatic["3"] = true;
+    Json config{{"gcp", Array{a.json()}}};
+    removeGroundPhotos(config, 4, {0});
+    auto point = GroundPoint::read(config["gcp"].toArray().first().toObject());
+    require(point.uv.size() == 2 && point.automatic.contains("2") &&
+                pinUV(point.uv, 1) == QPointF(.44, .5), "移除原片后刺点索引错位");
+    removeGroundPhotos(config, 3, {1});
+    auto draft = config["controlDraft"].toObject();
+    require(config["gcp"].toArray().empty() && draft["pending"].toBool() &&
+                draft["points"].toArray().first().toObject()["automatic"].toObject().contains("1"),
+            "移除原片后未保留有效刺点草稿");
+    Job heights;
+    heights.cfg = {{"epsg", 32651}, {"verticalOut", 5737}, {"gps", false}, {"gcp", Array{Json{}}}};
+    outputHeights(heights);
+    require(!heights.cfg.contains("pos"), "关闭 POS 后不能生成新高程先验");
+}
 static void checkPhotoStages() {
     Job job;
     job.cfg["workers"] = 16;
@@ -54,6 +92,7 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     try {
         checkPhotoStages();
+        checkGroundMatches();
         QTemporaryDir root;
         {
             QFile owner(root.filePath("exclusive.lock"));
@@ -1212,6 +1251,18 @@ int main(int argc, char **argv) {
         require(anchored["已知距离定标 (m)"].toInt() == 26 && anchored["长度单位"] == "m" &&
                     anchored["端点 1 重投影 RMS (px)"].toDouble() < 2,
                 "距离约束失败");
+        Job scaled = ground;
+        scaled.controlAT = path(dir, "runs/" + anchored["任务标识"].toString());
+        scaled.cfg["baseline"] = 39.;
+        scaled.cfg["applyScale"] = true;
+        auto metric = run(scaled);
+        require(std::abs(metric["端点实测距离 (m)"].toDouble() - 26.) < 1.e-3 &&
+                    std::abs(metric["比例"].toDouble() - 1.5) < 1.e-4,
+                "已有米制空三未按输入约束缩放");
+        scaled.controlAT = path(dir, "runs/" + metric["任务标识"].toString());
+        auto again = run(scaled);
+        require(std::abs(again["距离检核差 (m)"].toDouble(100.)) < 1.e-3,
+                "重复优化错误叠加长度比例");
         // Multi-exposure calibrated inputs. The linear channel ratios must
         // survive the camera solution, reprojection, weighting and nodata mask.
         GDALAllRegister();
