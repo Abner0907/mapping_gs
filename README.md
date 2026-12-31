@@ -260,7 +260,7 @@ git push origin v1.0.3
 
 两端从 [NVIDIA CUDA 12.9.1 组件清单](https://developer.download.nvidia.com/compute/cuda/redist/redistrib_12.9.1.json)选择编译器、静态运行库和 CCCL，下载后核对 SHA-256。无需在运行器安装显卡驱动。用户设备需要可用的 NVIDIA 驱动才能使用 CUDA，自动模式可回退到 CPU。无 GPU 的托管运行器会跳过 CUDA 数值测试。
 
-Ubuntu 使用系统安装包解析运行库。Windows 用 [依赖清单](ci/windows-deps.txt) 创建独立环境，收集可执行文件和 Qt 插件依赖的 DLL 及 GDAL、PROJ 数据。两个平台在上传前检查已打包程序的版本、语言和九张合成航片重建。Windows 验证时从 PATH 移除开发环境。测试失败会中止对应平台的上传。
+Ubuntu 使用系统安装包解析运行库。Windows 用 [依赖清单](ci/windows-deps.txt) 创建独立环境，OpenCV 的 CPU 线性代数运算使用 OpenBLAS。编译前先检查 OpenCV 能否找到 OpenBLAS。打包时用 pefile 扫描程序及 Qt 插件的 DLL 导入表和转发导出，并收集 GDAL、PROJ 数据。缺少必需的 DLL 时，日志会列出引用它的文件和缺失的库名。两个平台在上传前检查已打包程序的版本、语言和九张合成航片重建。Windows 验证时从 PATH 移除开发环境。测试失败会中止对应平台的上传。
 
 工作流不读取本机 .sdk、RTK 原片或项目库。依赖未入库的 DJI 热红外 SDK、I3S/LEPCC 源码等扩展不会随包分发。Ubuntu 建议安装 RTKLIB 和 OpenSceneGraph。Windows 包不带这两套外部工具及 VTK 网格简化模块。
 

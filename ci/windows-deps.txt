@@ -1,5 +1,9 @@
 qt6-main>=6.6,<6.11
 libopencv>=4.9,<5
+# Keep the runtime portable. MKL also loads CPU-specific DLLs dynamically.
+libblas=*=*openblas
+libcblas=*=*openblas
+liblapack=*=*openblas
 libgdal-core>=3.9,<3.13
 libzip
 libheif

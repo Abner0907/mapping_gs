@@ -2,10 +2,11 @@
 import json
 import os
 from pathlib import Path
-import re
 import shutil
-import subprocess
 import sys
+import tempfile
+
+import pefile
 
 
 def copy_plugins(sdk, out):
@@ -25,37 +26,81 @@ def copy_plugins(sdk, out):
     (out / "qt.conf").write_text("[Paths]\nPrefix=.\nPlugins=plugins\nTranslations=translations\n")
 
 
-def copy_dependencies(sdk, out):
-    # Walk the actual PE imports, including plugins. Only redistribute DLLs
-    # from the package manager and the release MSVC redistributable.
+def binary_dependencies(binary):
+    """Return required and delay-loaded DLLs, including forwarded exports."""
+    with pefile.PE(str(binary), fast_load=True) as pe:
+        pe.parse_data_directories(
+            directories=[pefile.DIRECTORY_ENTRY[f"IMAGE_DIRECTORY_ENTRY_{table}"]
+                         for table in ("IMPORT", "DELAY_IMPORT", "EXPORT")],
+            import_dllnames_only=True, forwarded_exports_only=True)
+        required = {item.dll.decode("ascii").lower()
+                    for item in getattr(pe, "DIRECTORY_ENTRY_IMPORT", ())}
+        delayed = {item.dll.decode("ascii").lower()
+                   for item in getattr(pe, "DIRECTORY_ENTRY_DELAY_IMPORT", ())}
+        # The conda BLAS shims only import KERNEL32. Their exports forward to
+        # e.g. openblas.dll.dgesv_ or mkl_rt.3.dll.dgesv_, invisible to /dependents.
+        exports = getattr(pe, "DIRECTORY_ENTRY_EXPORT", None)
+        for symbol in getattr(exports, "symbols", ()):
+            if symbol.forwarder:
+                module, _, _ = symbol.forwarder.decode("ascii").lower().rpartition(".")
+                required.add(module if module.endswith(".dll") else module + ".dll")
+    return required, delayed
+
+
+def copy_dependencies(sdk, out, entry):
     redist = Path(os.environ["VCToolsRedistDir"]) / "x64"
-    roots = [sdk / "bin", *redist.glob("Microsoft.VC*.CRT"), *redist.glob("Microsoft.VC*.OpenMP")]
-    available = {p.name.lower(): p for root in roots for p in root.glob("*.dll")}
-    queue = list(out.rglob("*.dll")) + [out / "mapping_gs.exe"]
-    names = {p.name.lower() for p in queue}
+    system = Path(os.environ["SYSTEMROOT"]) / "System32"
+    # Prefer runtimes from the same environment as Qt and OpenCV. Never
+    # redistribute arbitrary files from PATH or the Windows installation.
+    roots = [sdk / "bin", *sdk.glob("cmake/x64/vc*/bin"), sdk.parent,
+             *redist.glob("Microsoft.VC*.CRT"), *redist.glob("Microsoft.VC*.OpenMP")]
+    available = {}
+    for root in roots:
+        for dll in root.glob("*.dll"):
+            available.setdefault(dll.name.lower(), dll)
+
+    queue = [entry, *(out / "plugins").rglob("*.dll")]
+    seen = set(queue)
+    missing = set()
     while queue:
-        dll = queue.pop()
-        lines = subprocess.check_output(["dumpbin", "/nologo", "/dependents", dll])
-        for match in re.findall(rb"(?im)^[ \t]+([^ \t\r\n]+\.dll)[ \t\r]*$", lines):
-            name = match.decode("ascii").lower()
-            if name in names or name.startswith(("api-ms-", "ext-ms-")):
+        binary = queue.pop()
+        required, delayed = binary_dependencies(binary)
+        for name in sorted(required | delayed):
+            if name.startswith(("api-ms-", "ext-ms-")):
                 continue
-            if name not in available:
-                # System components, GPU drivers and optional delay-load DLLs
-                # are not redistributed. A clean-PATH smoke test follows.
-                continue
-            target = out / available[name].name
-            shutil.copy2(available[name], target)
-            names.add(name)
-            queue.append(target)
-    print(f"Packaged {len(names) - 1} DLLs")
+            source = available.get(name)
+            if source:
+                target = out / source.name
+                if target not in seen:
+                    shutil.copy2(source, target)
+                    seen.add(target)
+                    queue.append(target)
+            elif name in required and not (system / name).is_file():
+                missing.add(f"{binary.name} -> {name}")
+    if missing:
+        raise RuntimeError("Missing required Windows DLLs:\n" + "\n".join(sorted(missing)))
+    print(f"Checked dependencies of {len(seen)} Windows binaries")
+
+
+def check_opencv(sdk):
+    # Exercise the real conda shims before spending time compiling the application.
+    core, = (sdk / "bin").glob("opencv_core[0-9]*.dll")
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder)
+        copy_dependencies(sdk, out, core)
+        if not (out / "openblas.dll").is_file():
+            raise RuntimeError("OpenCV's BLAS forwarders did not resolve to openblas.dll")
+        print(f"Verified {core.name} and its OpenBLAS runtime")
 
 
 def main():
     sdk = Path(sys.argv[1])
+    if sys.argv[2:] == ["--check-opencv"]:
+        check_opencv(sdk)
+        return
     out = Path("stage/bin").resolve()
     copy_plugins(sdk, out)
-    copy_dependencies(sdk, out)
+    copy_dependencies(sdk, out, out / "mapping_gs.exe")
     for folder in ("proj", "gdal"):
         shutil.copytree(sdk / "share" / folder, out / "share" / folder, dirs_exist_ok=True)
     if not (out / "share/proj/proj.db").exists():
