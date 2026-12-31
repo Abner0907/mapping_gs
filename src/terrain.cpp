@@ -4,6 +4,7 @@
 #include <opencv2/flann.hpp>
 #include <set>
 #include <QTextStream>
+#include <QElapsedTimer>
 #include <QSaveFile>
 #include <array>
 #include <numeric>
@@ -605,6 +606,8 @@ void lineCandidates(Scene &s, const Job &j, QString folder) {
 }
 
 void prepareCloud(Scene &s, const Job &j) {
+    QElapsedTimer timer;
+    timer.start();
     size_t original = s.points.size();
     const bool station = j.cfg["type"].toInt() == 1 && j.cfg["cloudScene"].toInt() == 1;
     if (j.cfg["type"].toInt() == 1)
@@ -624,6 +627,10 @@ void prepareCloud(Scene &s, const Job &j) {
             s.points[k] = s.points[k * original / n];
         s.points.resize(n);
     }
+    const bool lidar = j.cfg["type"].toInt() == 1;
+    if (lidar)
+        s.stats["点云采样 (s)"] = timer.nsecsElapsed() * 1e-9;
+    timer.restart();
     auto strength = clamp(j.cfg["smoothing"].toDouble() / 100.);
     if (j.cfg.contains("precision") && !j.cfg["precision"].toBool())
         strength = 0;
@@ -685,7 +692,13 @@ void prepareCloud(Scene &s, const Job &j) {
         }
     }
     s.stats["采样及去噪移除"] = qint64(original - s.points.size());
-    if (j.cfg["ground"].toBool() || j.cfg["dem"].toBool())
+    if (lidar && (j.cfg["denoise"].toBool() || strength > 0))
+        s.stats["点云平滑与去噪 (s)"] = timer.nsecsElapsed() * 1e-9;
+    if (j.cfg["ground"].toBool() || j.cfg["dem"].toBool()) {
+        timer.restart();
         classify(s, j);
+        if (lidar)
+            s.stats["地面点分类 (s)"] = timer.nsecsElapsed() * 1e-9;
+    }
 }
 } // namespace mg

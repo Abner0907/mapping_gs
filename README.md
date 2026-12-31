@@ -225,6 +225,31 @@ PROJECT 指含 project.json 的项目目录，BATCH 指具体 runs 子目录。�
 | DOM.tif、DSM.tif、DEM.tif、contours.geojson、tiles/ | 模型正射、地表高程、地面高程和可选分幅。等高线优先使用 DEM，否则使用 DSM |
 | scene.json | 局部原点、长度单位、EPSG、相机和统计。PLY、PCD、OBJ 或 PNTS 的绝对坐标等于局部坐标加 origin |
 | quality.pdf、quality.json、settings.json | 质量、参数和处理摘要 |
+| accuracy.json | 可见光精度统计、逐点与逐片残差、刺点偏差、同名点观测分布，数据取自本批次 |
+
+## 重建质量与精度报告
+
+在「质量报告」的「图表预览」翻页或缩放，导出 PDF 可同时查看逐片、逐刺点明细与任务参数。章节和图表对照 [DJI 大疆智图重建质量报告介绍](https://support.dji.com/help/content?customId=zh-cn03400004790&documentType=artical&lang=zh-CN&re=CN&spaceId=34)。报告使用本地批次的测量值和算法，保留 Mapping GS 标识。
+
+- 总览列出影像校准率、耗时、系统配置、分区和连接点。按每台相机可见的连接点取高差和斜距的中位数，再对机位求平均。航高和原片 GSD 为估算值。空三面积按投影足迹并集估计，与栅格有效面积含义不同。
+- 相机校准页显示像面残差矢量、内参初值、优化值和差值。固定外方位和连接点后，在校正像面线性化八参数模型，计算条件标准差与相关系数。此结果无法替代完整联合平差的后验协方差。观测不足或矩阵秩不足时跳过估计。
+- 优先记录照片 RTK 标志，按唯一文件名匹配 MRK 和 PPK。按 [DJI MRK 状态码说明](https://enterprise-insights.dji.com/fr/blog/faq-des-solutions-geospatiales-dji-enterprise) 识别 50、34、16。其余代码保留原值并归入其他，缺失单列。PPK 解算和实际采用的 POS 来源分开显示。
+- 二维成果单独生成 `quality-2d.pdf`。正射图和 DSM 来自实际栅格，重叠图在有效 DSM 上抽样计算投影落入影像范围的相机数，未模拟遮挡。三维页列出网格、训练参数、预览和成果清单。点云任务单列采集时间、航带和高程检核。米制配准点云另取每个参考点水平半径 0.20 米内的点统计高度差、总体标准差及 RMSE，邻域统计不参与限差判断。缺少原始轨迹时无法推算飞行参数。
+- 新批次保存 `capture.json`、`report-context.json` 和含图表的 `accuracy.json`，便于在原片移走后继续查看。历史批次未记录的字段或未执行的步骤显示“—”或说明原因。
+
+### 可见光精度报告
+
+在项目或刺点界面打开「质量报告」。精度概览分别统计独立检查点、控制点拟合和相机 POS。可在「逐点残差」「逐片残差」点击列头排序。「刺点影像」默认先列出重投影误差最大的观测，可按点名和照片定位需要复核的标记。解算像素使用空三分辨率。
+
+- 坐标偏差等于解算值减去参考值，单位为米。平面 RMSE 为 `sqrt(Σ(ΔX² + ΔY²) / n)`，高程 RMSE 为 `sqrt(ΣΔZ² / n)`，三维 RMSE 合并三个分量。平均偏差保留正负号。POS 统计跳过未定位、已排除和缺少三轴残差的影像，任意坐标系先还原到测量基准。
+- 要检查外部定位精度，请在优化前把独立实测且未参与约束的点设为「检查点」并完成刺点。只有控制点、POS 或像面误差时无法评定外部精度。限值默认关闭，按项目要求填写平面或高程 RMSE 限值后可预览、导出 PDF。比较仅针对本次有效检查点集，仍需核查样本数量、分布与测量质量。
+- 历史可见光批次可直接导出新报告，保留原 PDF。程序读取批次内的 `quality.json`、`settings.json`、`control.json` 或 `control.csv`、`cameras.csv`、`at.json` 等。复算逐片同名点误差分布还需要 `observations.bin` 和 `sparse.ply`。缺失项显示“—”，无法单凭汇总 PDF 恢复逐点结果。
+
+命令行另存到新文件，最后两个可选值分别为平面和高程 RMSE 限值（米），0 表示跳过该项。以下数字仅作示例。
+
+```sh
+QT_QPA_PLATFORM=offscreen ./run.sh --quality-report "$PROJECT/runs/$BATCH" "/tmp/accuracy-$BATCH.pdf" 0.10 0.15
+```
 
 ## 其他输入
 

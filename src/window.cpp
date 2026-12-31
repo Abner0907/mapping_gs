@@ -2316,10 +2316,7 @@ QWidget *Window::editor() {
     list->addWidget(button("照片测温与叠加", [this] { thermalPhoto(); }, "heatTool"));
     list->addWidget(button("巡检航点规划", [this] { inspection(); }, "inspectTool"));
     list->addWidget(summary);
-    list->addWidget(button("质量报告 PDF", [this] {
-        require(!runDir.isEmpty(), "尚无成果");
-        QDesktopServices::openUrl(QUrl::fromLocalFile(path(runDir, "quality.pdf")));
-    }));
+    list->addWidget(button("质量报告", [this] { showQualityReport(this, runDir); }));
     auto mapReport = button(
         "二维质量报告 PDF",
         [this] {

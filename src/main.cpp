@@ -1,3 +1,4 @@
+#include "accuracy.h"
 #include "ui.h"
 #include <cstdio>
 #include <cstring>
@@ -565,6 +566,30 @@ int main(int argc, char **argv) {
                 throw;
             }
             qInfo().noquote() << QJsonDocument(stats).toJson(QJsonDocument::Compact);
+            return 0;
+        }
+        if (args.value(1) == "--quality-report") {
+            mg::require(args.size() == 4 || args.size() == 6,
+                        "用法 --quality-report 批次目录 新报告.pdf [平面RMSE限值m 高程RMSE限值m]");
+            const auto folder = QFileInfo(args[2]).absoluteFilePath();
+            const auto dest = QFileInfo(args[3]).absoluteFilePath();
+            mg::require(QFileInfo(folder).isDir() && dest.endsWith(".pdf", Qt::CaseInsensitive) &&
+                            !QFileInfo::exists(dest),
+                        "需要已有批次目录和新的 PDF 路径");
+            auto stats = mg::load(mg::path(folder, "quality.json"));
+            mg::require(!stats.empty(), "批次目录中缺少 quality.json");
+            mg::AccuracyLimits limits;
+            if (args.size() == 6) {
+                bool h = false, z = false;
+                limits.horizontal = args[4].toDouble(&h);
+                limits.vertical = args[5].toDouble(&z);
+                mg::require(h && z && std::isfinite(limits.horizontal + limits.vertical) &&
+                                limits.horizontal >= 0 && limits.vertical >= 0,
+                            "限值应为非负米数，0 表示不比较");
+            }
+            const auto data = mg::accuracyData(folder, stats);
+            mg::accuracyPdf(dest, stats, data, limits);
+            qInfo().noquote() << mg::assessment(data, limits) << dest;
             return 0;
         }
         if (args.contains("--sample")) {

@@ -1,3 +1,5 @@
+#include "accuracy.h"
+#include "quality.h"
 #include "compute.h"
 #include "gcp.h"
 #include "photo_stage.h"
@@ -95,10 +97,67 @@ int main(int argc, char **argv) {
         checkGroundMatches();
         QTemporaryDir root;
         {
+            const auto a = errorSummary({Json{{"name", "p1"}, {"delta", Array{3., 4., -2.}}},
+                                         Json{{"name", "p2"}, {"delta", Array{-3., 0., 2.}}},
+                                         Json{{"delta", Array{1., 2., QJsonValue::Null}}}});
+            require(a["n"].toInt() == 2 && a["median"].toArray().at(3).toDouble() == 4 &&
+                        a["median"].toArray().at(0).toDouble() == 0 && a["nameH"] == "p1" &&
+                        a["maxH"].toDouble() == 5 && a["maxZ"].toDouble() == 2 &&
+                        cv::norm(vec(a["bias"]) - V(0, 2, 0)) < 1e-10 &&
+                        std::abs(a["h"].toDouble() - std::sqrt(17.)) < 1e-10 &&
+                        std::abs(a["xyz"].toDouble() - std::sqrt(21.)) < 1e-10,
+                    "残差统计口径错误");
+            Array photos{Json{{"name", "a"}, {"rtk", 50}}, Json{{"name", "b"}, {"rtk", 34}},
+                         Json{{"name", "c"}, {"rtk", 16}}, Json{{"name", "d"}, {"rtk", 8}},
+                         Json{{"name", "e"}}};
+            Json flags;
+            positionStatus(root.path(), photos, flags);
+            require(flags["unknown"].toInt() == 1 && flags["codes"].toObject().size() == 4 &&
+                        photos.at(0).toObject()["state"] == "固定解" &&
+                        photos.at(1).toObject()["state"] == "浮点解" &&
+                        photos.at(2).toObject()["state"] == "单点解" &&
+                        photos.at(3).toObject()["state"] == "其他",
+                    "定位标志分类或缺测值错误");
+            Scene local;
+            local.unit = "m";
+            local.origin = V(500, 700, 100);
+            local.points.resize(3);
+            local.points[0].p = V(-.1, 0, 3);
+            local.points[1].p = V(.08, .1, -1);
+            local.points[2].p = V(.18, .18, 99);
+            const auto samples =
+                laserNeighborhoods(local, {Json{{"known", arr(local.origin)}},
+                                           Json{{"known", arr(local.origin + V(2, 2, 2))}}});
+            const auto m = samples.at(0).toObject();
+            require(m["n"].toInt() == 2 && m["std"].toDouble() == 2 && m["mean"].toDouble() == 1 &&
+                        std::abs(m["rms"].toDouble() - std::sqrt(5.)) < 1e-8 &&
+                        !samples.at(1).toObject().contains("rms"),
+                    "点云邻域高程差或空邻域错误");
+            // Legacy CSV-only batch. Exclude rejected/absent priors, preserve zeroes,
+            // and never compare the surviving subset of checkpoints to an RMSE limit.
+            QTemporaryDir oldBatch;
+            auto write = [&](QString name, QByteArray contents) {
+                QFile file(oldBatch.filePath(name));
+                require(file.open(QIODevice::WriteOnly) && file.write(contents) == contents.size(),
+                        "测试数据写入失败");
+            };
+            write("cameras.csv", "photo,located,dx_m,dy_m,dz_m,pos_rejected\n"
+                                 "a,1,0,0,0,0\nb,1,10,10,10,1\nc,0,,,,0\nd,1,1,2,,0\n");
+            write("control.csv", "name,role,views,rms_px,dx_m,dy_m,dz_m,error_m\n"
+                                 "\"C,1\",check,3,0.2,1,2,3,3.74\nC2,check,3,0.1,0,0,,\n");
+            const auto legacy = accuracyData(oldBatch.path(), {{"检查点数量", 2}});
+            require(legacy["pos"].toObject()["n"].toInt() == 1 && legacy["excluded"].toInt() == 1 &&
+                        legacy["missing"].toInt() == 1 && legacy["unlocated"].toInt() == 1 &&
+                        legacy["check"].toObject()["nameZ"] == "C,1" &&
+                        assessment(legacy, {5., 5.}).contains("未作限差比较"),
+                    "历史报告错误纳入缺测或被排除的观测");
+        }
+        {
             QFile owner(root.filePath("exclusive.lock"));
             QFile peer(owner.fileName());
             require(owner.open(QIODevice::ReadWrite) && peer.open(QIODevice::ReadWrite) &&
-                        tryFileLock(owner) && !tryFileLock(peer), "任务锁应互斥");
+                        tryFileLock(owner) && !tryFileLock(peer),
+                    "任务锁应互斥");
             owner.close();
             require(tryFileLock(peer), "文件关闭后应能重新获得任务锁");
         }
@@ -481,6 +540,52 @@ int main(int argc, char **argv) {
         require(stats["已定位相机"].toInt() == 9 && stats["重投影 RMS (px)"].toDouble() < 1, "空三精度");
         require(stats["训练 PSNR (dB)"].toDouble() > stats["初始 PSNR (dB)"].toDouble(), "训练未改善");
         QString folder = path(dir, "runs/" + stats["任务标识"].toString());
+        {
+            auto report = load(path(folder, "accuracy.json"));
+            const auto ties = report["tie"].toObject();
+            int n = 0;
+            for (auto cam : report["cameras"].toArray())
+                n += cam.toObject()["tie"].toObject()["n"].toInt();
+            require(n > 0 && n == ties["n"].toInt() &&
+                        ties["p95"].toDouble() >= ties["p50"].toDouble() &&
+                        ties["bands"].toArray().size() == 5 && report["cameras"].toArray().size() == 9 &&
+                        assessment(report, {.1, .1}).contains("无法评定") &&
+                        report == accuracyData(folder, stats),
+                    "逐片统计或无检查点提示错误");
+            const auto products = report["products"].toObject();
+            const auto map = products["maps"].toArray().at(0).toObject();
+            require(report["schema"].toInt() == 2 && ties["components"].toInt() == 1 &&
+                        ties["largest"].toInt() == 9 &&
+                        report["flight"].toObject()["gsd"].toDouble() > 0 &&
+                        products["meshInfo"].toObject()["faces"].toInt() > 0 &&
+                        !reportPreview(stats, report).empty(),
+                    "空三区块、GSD、网格或报告预览错误");
+            for (auto key : {"ortho", "surface", "overlap"})
+                require(
+                    !QImage::fromData(QByteArray::fromBase64(map[key].toString().toLatin1())).isNull(),
+                    QString("缺少二维报告图层 ") + key);
+            int measured = 0;
+            for (auto sensor : report["sensors"].toArray()) {
+                const auto field = sensor.toObject()["field"].toObject();
+                int count = 0;
+                for (auto bin : field["bins"].toArray())
+                    count += bin.toArray().at(1).toInt();
+                measured += count;
+                const auto corr = field["correlation"].toArray();
+                require(count == field["n"].toInt() && corr.size() == 8 &&
+                            field["sigma"].toArray().size() == 8,
+                        "像面分布或相机参数缺失");
+                for (int i = 0; i < 8; ++i) {
+                    const auto row = corr.at(i).toArray();
+                    require(std::abs(row.at(i).toDouble() - 1) < 1e-7, "条件相关矩阵主对角线错误");
+                    for (int k = 0; k < i; ++k)
+                        require(std::abs(row.at(k).toDouble() - corr.at(k).toArray().at(i).toDouble()) <
+                                    1e-7,
+                                "条件相关矩阵不对称");
+                }
+            }
+            require(measured == n, "相机分组丢失同名点观测");
+        }
         auto model = readCloud(path(folder, stats["主成果"].toString()));
         require(model.splat && int(model.points.size()) == stats["成果点数"].toInt(), "PLY 回读失败");
         for (auto stem : {"cloud", "surface"}) {
@@ -1244,6 +1349,27 @@ int main(int argc, char **argv) {
         require(independent["控制点 RMS (m)"].toDouble() < .4 &&
                     independent["检查点 RMS (m)"].toDouble() > .6,
                 "控制点或独立检查失败");
+        {
+            QString batch = path(dir, "runs/" + independent["任务标识"].toString());
+            const auto data = load(path(batch, "accuracy.json"));
+            const auto check = data["check"].toObject();
+            const auto point = data["points"].toArray().last().toObject();
+            const auto marks = point["marks"].toArray();
+            double sum = 0;
+            for (auto mark : marks)
+                sum += std::pow(mark.toObject()["error"].toDouble(), 2);
+            require(data["control"].toObject()["n"].toInt() == 3 && check["n"].toInt() == 1 &&
+                        std::abs(check["xyz"].toDouble() - independent["检查点 RMS (m)"].toDouble()) <
+                            1.e-7 &&
+                        assessment(data, {100., .2}).contains("高程 >") && marks.size() == 9 &&
+                        point["visible"].toInt() == 9 && point["marked"].toInt() == 9 &&
+                        point["intersection"].isDouble() &&
+                        marks.at(0).toObject()["rayDistance"].isDouble() &&
+                        std::abs(std::sqrt(sum / marks.size()) - point["rms"].toDouble()) < 1.e-5,
+                    "独立检查、逐刺点计算或限值比较错误");
+            QFile pdf(path(batch, "quality.pdf"));
+            require(pdf.open(QIODevice::ReadOnly) && pdf.read(5) == "%PDF-", "精度报告缺失");
+        }
         ground.cfg["gcp"] = Array{controls[0], controls[1]};
         ground.cfg["baseline"] = 26.;
         ground.cfg["gps"] = false;
@@ -1516,6 +1642,10 @@ int main(int argc, char **argv) {
                         cv::norm(local.cameras[0].axes * (local.points[0].p - local.cameras[0].eye) -
                                  ray) < 1.e-8,
                     "局部坐标或相机方向错误");
+            require(cv::norm(surveyPosition(local.cameras[0].eye + local.origin,
+                                            local.stats["任意坐标系基准"].toObject()) -
+                             V(114, 208, 98)) < 1e-8,
+                    "任意坐标系下相机未还原到测量基准");
             if (QFileInfo::exists("/usr/share/proj/egm96_15.gtx")) {
                 Json pos;
                 for (auto k : {"a", "b", "c"})

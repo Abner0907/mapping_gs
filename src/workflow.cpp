@@ -1,3 +1,4 @@
+#include "accuracy.h"
 #include "ui.h"
 
 namespace mg {
@@ -183,7 +184,7 @@ void Window::renameActive() {
 }
 // Always read the selected batch, including its saved parameters. Edits to
 // the next job must not change the report for a finished reconstruction.
-static void showQualityReport(QWidget *parent, QString folder) {
+void showQualityReport(QWidget *parent, QString folder) {
     const auto stats = load(path(folder, "quality.json"));
     const auto saved = load(path(folder, "settings.json"));
     const auto pdf = path(folder, "quality.pdf");
@@ -191,7 +192,8 @@ static void showQualityReport(QWidget *parent, QString folder) {
             "当前批次没有可用的质量报告");
     QDialog dialog(parent);
     dialog.setWindowTitle(uiText("质量报告"));
-    dialog.resize(810, 565);
+    const auto data = stats.isEmpty() ? Json{} : accuracyData(folder, stats);
+    dialog.resize(data.empty() ? QSize(810, 565) : QSize(1070, 670));
     QVBoxLayout layout(&dialog);
     auto title = label("", "h1");
     title->setTextFormat(Qt::PlainText);
@@ -213,7 +215,8 @@ static void showQualityReport(QWidget *parent, QString folder) {
             table->setHorizontalHeaderLabels(headings);
             table->setColumnWidth(0, 245);
         }
-        tabs->addTab(table, uiText(name));
+        if (!name.isEmpty())
+            tabs->addTab(table, uiText(name));
         return table;
     };
     auto row = [](QTableWidget *table, const QStringList &values) {
@@ -234,6 +237,257 @@ static void showQualityReport(QWidget *parent, QString folder) {
                                                             : value.toVariant().toString()});
             }
     };
+    QDoubleSpinBox *horizontal = nullptr, *vertical = nullptr;
+    auto limits = [&] {
+        return horizontal ? AccuracyLimits{horizontal->value(), vertical->value()} : AccuracyLimits{};
+    };
+    if (!data.isEmpty()) {
+        const bool enabled =
+            data["check"].toObject()["n"].toInt() > 0 && !data["incompleteChecks"].toBool();
+        auto criteria = new QHBoxLayout;
+        auto makeLimit = [&](QString caption) {
+            auto spin = new QDoubleSpinBox;
+            spin->setDecimals(4);
+            spin->setRange(0., 9999.);
+            spin->setSingleStep(.01);
+            spin->setSpecialValueText(uiText("不比较"));
+            spin->setSuffix(" m");
+            spin->setEnabled(enabled);
+            criteria->addWidget(label(caption));
+            criteria->addWidget(spin);
+            return spin;
+        };
+        horizontal = makeLimit("检查点平面 RMSE 限值");
+        vertical = makeLimit("高程 RMSE 限值");
+        criteria->addStretch();
+        layout.insertLayout(1, criteria);
+        auto status = label("");
+        status->setWordWrap(true);
+        status->setTextFormat(Qt::PlainText);
+        auto update = [&, status] {
+            status->setText(assessment(data, limits()) + (stats["来源"].toString().contains("合成")
+                                                              ? "  合成样例，仅用于流程验证。"
+                                                              : ""));
+        };
+        for (auto spin : {horizontal, vertical})
+            QObject::connect(spin, &QDoubleSpinBox::valueChanged, &dialog, update);
+        update();
+        layout.insertWidget(2, status);
+
+        auto number = [](QJsonValue v, int digits = 4) {
+            if (!v.isDouble())
+                return QStringLiteral("—");
+            auto text = QString::number(v.toDouble(), 'f', digits);
+            return text.startsWith('-') && text.toDouble() == 0 ? text.mid(1) : text;
+        };
+        auto delta = [&](const Json &p, int i) { return number(p["delta"].toArray().at(i)); };
+        auto sheet = new QWidget;
+        auto viewer = new QVBoxLayout(sheet);
+        viewer->setContentsMargins(0, 4, 0, 0);
+        auto toolbar = new QHBoxLayout;
+        auto pageNumber = new QSpinBox;
+        pageNumber->setMinimumWidth(112);
+        auto zoom = new QComboBox;
+        zoom->addItems({"适合宽度", "适合整页", "100%", "150%", "200%"});
+        class PageView final : public QScrollArea {
+          public:
+            std::function<void()> fit;
+            void resizeEvent(QResizeEvent *e) override {
+                QScrollArea::resizeEvent(e);
+                if (fit)
+                    fit();
+            }
+        };
+        auto area = new PageView;
+        auto paper = new QLabel;
+        area->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
+        area->setWidget(paper);
+        auto pictures = std::make_shared<QList<QPicture>>();
+        auto redraw = [pictures, pageNumber, zoom, paper, area]() {
+            int i = pageNumber->value() - 1;
+            if (i < 0 || i >= pictures->size())
+                return;
+            double width = std::max(280, area->viewport()->width() - 24);
+            double factor =
+                zoom->currentIndex() == 0 ? width / 794.
+                : zoom->currentIndex() == 1
+                    ? std::min(width / 794., std::max(200, area->viewport()->height() - 6) / 1123.)
+                    : .5 * zoom->currentIndex();
+            QPixmap pix(qRound(794 * factor), qRound(1123 * factor));
+            pix.fill(Qt::white);
+            QPainter brush(&pix);
+            brush.scale(factor, factor);
+            (*pictures)[i].play(&brush);
+            brush.end();
+            paper->setPixmap(pix);
+            paper->resize(pix.size());
+            area->verticalScrollBar()->setValue(0);
+        };
+        area->fit = [redraw, zoom] {
+            if (zoom->currentIndex() < 2)
+                redraw();
+        };
+        auto refresh = [&, pictures, pageNumber, redraw] {
+            *pictures = reportPreview(stats, data, limits());
+            QSignalBlocker guard(pageNumber);
+            pageNumber->setRange(1, pictures->size());
+            pageNumber->setSuffix(" / " + QString::number(pictures->size()));
+            redraw();
+        };
+        toolbar->addWidget(button("上一页", [pageNumber] { pageNumber->stepDown(); }, "flat"));
+        toolbar->addWidget(pageNumber);
+        toolbar->addWidget(button("下一页", [pageNumber] { pageNumber->stepUp(); }, "flat"));
+        toolbar->addWidget(zoom);
+        toolbar->addStretch();
+        toolbar->addWidget(label("图表预览 · 逐片明细及参数附录见导出 PDF", "fine"));
+        viewer->addLayout(toolbar);
+        viewer->addWidget(area);
+        tabs->addTab(sheet, uiText("质量报告"));
+        QObject::connect(pageNumber, &QSpinBox::valueChanged, paper, redraw);
+        QObject::connect(zoom, &QComboBox::currentIndexChanged, paper, redraw);
+        for (auto spin : {horizontal, vertical})
+            QObject::connect(spin, &QDoubleSpinBox::editingFinished, sheet,
+                             [sheet, refresh] { guarded(sheet, refresh); });
+        QTimer::singleShot(0, sheet, [sheet, refresh] { guarded(sheet, refresh); });
+        auto overview = new QWidget;
+        auto blocks = new QVBoxLayout(overview);
+        tabs->addTab(overview, uiText("精度概览"));
+        auto metrics = page({}, {"统计对象", "样本数", "X RMSE", "Y RMSE", "Z RMSE", "平面 RMSE",
+                                 "三维 RMSE", "平面最大值", "高程绝对最大值"});
+        auto bias = page(
+            {}, {"统计对象", "平均 ΔX", "平均 ΔY", "平均 ΔZ", "平面最大点", "高程最大点", "三维最大点"});
+        auto group = [&](QString name, const Json &s) {
+            row(metrics, {name, number(s["n"], 0), number(s["x"]), number(s["y"]), number(s["z"]),
+                          number(s["h"]), number(s["xyz"]), number(s["maxH"]), number(s["maxZ"])});
+            auto d = s["bias"].toArray();
+            row(bias, {name, number(d.at(0)), number(d.at(1)), number(d.at(2)), s["nameH"].toString("—"),
+                       s["nameZ"].toString("—"), s["name3"].toString("—")});
+        };
+        group("独立检查点", data["check"].toObject());
+        group("控制点拟合", data["control"].toObject());
+        const bool laser = data["laser"].toBool();
+        if (!laser)
+            group("相机 POS", data["pos"].toObject());
+        auto block = [&](QString name, QTableWidget *table) {
+            blocks->addWidget(label(name));
+            auto header = table->horizontalHeader();
+            header->setStretchLastSection(false);
+            header->setSectionResizeMode(QHeaderView::Stretch);
+            header->setMinimumSectionSize(88);
+            for (int i = 0; i < table->rowCount(); ++i)
+                for (int c = 0; c < table->columnCount(); ++c)
+                    table->item(i, c)->setTextAlignment(Qt::AlignCenter);
+            blocks->addWidget(table);
+        };
+        block("均方根误差与最大偏差（m）", metrics);
+        block("平均偏差与优先复核对象", bias);
+        const auto t = data["tie"].toObject();
+        auto info = label("");
+        info->setTextFormat(Qt::PlainText);
+        info->setWordWrap(true);
+        info->setText(
+            QString("同名点观测 %1 条    RMS %2 px    中位数 %3 px    P95 %4 px    最大值 %5 px")
+                .arg(number(t["n"], 0),
+                     number(t.contains("rms") ? t["rms"] : stats["重投影 RMS (px)"], 3),
+                     number(t["p50"], 3), number(t["p95"], 3), number(t["max"], 3)));
+        if (laser)
+            info->setText(
+                "检查点与控制点按导入点对统计。水平半径 0.20 m 的邻域样本仅用于复核地表起伏。");
+        blocks->addWidget(info);
+        // Sort the displayed residuals numerically and keep missing values distinct from zero.
+        auto sortable = [](QTableWidget *table, int first, int last) {
+            class NumberItem final : public QTableWidgetItem {
+              public:
+                using QTableWidgetItem::QTableWidgetItem;
+                bool operator<(const QTableWidgetItem &other) const override {
+                    if (text() == "—" || other.text() == "—")
+                        return text() == "—" && other.text() != "—";
+                    return text().toDouble() < other.text().toDouble();
+                }
+            };
+            for (int i = 0; i < table->rowCount(); ++i)
+                for (int c = first; c <= last; ++c) {
+                    auto item = new NumberItem(table->item(i, c)->text());
+                    item->setToolTip(item->text());
+                    item->setTextAlignment(Qt::AlignCenter);
+                    table->setItem(i, c, item);
+                }
+            table->horizontalHeader()->setSortIndicator(-1, Qt::AscendingOrder);
+            table->setSortingEnabled(true);
+            table->resizeColumnsToContents();
+        };
+        auto note = label(
+            "坐标误差单位为 m，Δ = 解算值 − 参考值。控制点拟合、POS 偏差和重投影误差不能代替独立检查。");
+        note->setWordWrap(true);
+        layout.insertWidget(3, note);
+        for (auto message : data["warnings"].toArray()) {
+            auto warn = label("");
+            warn->setTextFormat(Qt::PlainText);
+            warn->setText(message.toString());
+            warn->setWordWrap(true);
+            layout.addWidget(warn);
+        }
+        if (laser && !data["points"].toArray().empty()) {
+            auto pts = page("逐点残差", {"点名", "类型", "ΔX", "ΔY", "ΔZ", "平面", "三维", "邻域点数",
+                                         "最大绝对高差", "平均高差", "高程标准差", "高差 RMSE"});
+            for (auto v : data["points"].toArray()) {
+                const auto p = v.toObject(), s = p["sample"].toObject();
+                row(pts,
+                    {p["name"].toString(), p["check"].toBool() ? "检查点" : "控制点", delta(p, 0),
+                     delta(p, 1), delta(p, 2), number(p["h"]), number(p["error"]), number(s["n"], 0),
+                     number(s["maxAbs"]), number(s["mean"]), number(s["std"]), number(s["rms"])});
+            }
+            sortable(pts, 2, 11);
+        } else if (!data["points"].toArray().empty()) {
+            auto pts =
+                page("逐点残差", {"点名", "类型", "刺点照片数", "可见照片数", "前方交会残差 m", "ΔX",
+                                  "ΔY", "ΔZ", "平面", "三维", "RMS px", "最大值 px", "误差最大影像"});
+            auto marks = page({}, {"点名", "影像", "标记", "Δu px", "Δv px", "距离 px", "交会距 m"});
+            for (auto item : data["points"].toArray()) {
+                const auto p = item.toObject(), peak = p["worst"].toObject();
+                row(pts, {p["name"].toString(), p["check"].toBool() ? "检查点" : "控制点",
+                          number(p.contains("marked") ? p["marked"] : p["n"], 0),
+                          number(p["visible"], 0), number(p["intersection"]), delta(p, 0), delta(p, 1),
+                          delta(p, 2), number(p["h"]), number(p["error"]), number(p["rms"], 3),
+                          number(peak["error"], 3), peak["photo"].toString("—")});
+                for (auto obs : p["marks"].toArray()) {
+                    const auto m = obs.toObject();
+                    row(marks, {p["name"].toString(), m["photo"].toString(),
+                                stats["来源"].toString().contains("合成") ? "模拟"
+                                : m["auto"].toBool()                      ? "自动"
+                                                                          : "手动",
+                                number(m["dx"], 3), number(m["dy"], 3), number(m["error"], 3),
+                                number(m["rayDistance"])});
+                }
+            }
+            sortable(pts, 2, 11);
+            if (marks->rowCount()) {
+                tabs->addTab(marks, uiText("刺点影像"));
+                sortable(marks, 3, 6);
+                marks->sortItems(5, Qt::DescendingOrder);
+            } else
+                delete marks;
+        }
+        if (!data["cameras"].toArray().empty()) {
+            auto cams = page("逐片残差", {"影像", "POS 状态", "RTK 状态", "PPK 解算", "原始标志", "ΔX",
+                                          "ΔY", "ΔZ", "平面", "三维", "观测数", "RMS px", "最大值 px"});
+            for (auto item : data["cameras"].toArray()) {
+                const auto p = item.toObject(), t = p["tie"].toObject();
+                QString state = !p["located"].toBool()   ? "未定位"
+                                : p["rejected"].toBool() ? "已排除"
+                                : p.contains("delta")    ? "参与统计"
+                                                         : "无残差";
+                row(cams,
+                    {p["name"].toString(), state, p["state"].toString("—"),
+                     p["ppk"] == "fixed"   ? "固定"
+                     : p["ppk"] == "float" ? "浮点"
+                                           : "—",
+                     number(p["rtk"], 0), delta(p, 0), delta(p, 1), delta(p, 2), number(p["h"]),
+                     number(p["error"]), number(t["n"], 0), number(t["rms"], 3), number(t["max"], 3)});
+            }
+            sortable(cams, 4, 12);
+        }
+    }
     auto summary = page("成果概览");
     fields(summary,
            {"主成果",          "坐标系",     "输入照片",      "已定位相机",       "未定位相机",
@@ -244,7 +498,7 @@ static void showQualityReport(QWidget *parent, QString folder) {
     fields(pos, {"POS 来源", "POS 数量", "MRK 匹配照片", "PPK 固定曝光", "PPK 浮点曝光",
                  "PPK 未覆盖曝光", "平差前 POS RMS (m)", "POS 拟合 RMS (m)", "最大 POS 残差 (m)",
                  "最大残差照片", "控制点 RMS (m)", "检查点 RMS (m)"});
-    if (!stats.contains("PPK 固定曝光"))
+    if (!stats.contains("PPK 固定曝光") && data["codes"].toObject().isEmpty())
         row(pos, {"RTK / PPK", "未记录固定解统计，不能根据照片坐标判定固定率"});
     auto cameras = load(path(folder, "scene.json"))["cameras"].toArray();
     if (cameras.isEmpty())
@@ -263,8 +517,8 @@ static void showQualityReport(QWidget *parent, QString folder) {
         }
     }
     auto params = page("软件参数");
-    fields(params, {"软件版本", "训练后端", "高斯质量", "训练迭代", "细分评估视角", "高斯颜色", "优化耗时 (ms)",
-                    "分类网格边长", "长度单位", "模型原点"});
+    fields(params, {"软件版本", "训练后端", "高斯质量", "训练迭代", "细分评估视角", "高斯颜色",
+                    "优化耗时 (ms)", "分类网格边长", "长度单位", "模型原点"});
     auto setting = [&](QString key, QString name, double scale = 1.) {
         if (saved[key].toDouble() > 0)
             row(params, {uiText(name), QString::number(scale * saved[key].toDouble())});
@@ -284,7 +538,16 @@ static void showQualityReport(QWidget *parent, QString folder) {
     actions->addStretch();
     auto open = button(
         "打开 PDF",
-        [&] { require(QDesktopServices::openUrl(QUrl::fromLocalFile(pdf)), "无法打开 PDF 阅读器"); },
+        [&] {
+            QString preview = pdf;
+            if (!data.empty()) {
+                static QTemporaryDir reports;
+                require(reports.isValid(), "无法创建报告预览目录");
+                preview = reports.filePath(QUuid::createUuid().toString(QUuid::WithoutBraces) + ".pdf");
+                accuracyPdf(preview, stats, data, limits());
+            }
+            require(QDesktopServices::openUrl(QUrl::fromLocalFile(preview)), "无法打开 PDF 阅读器");
+        },
         "flat");
     auto exportFile = button(
         "导出 PDF",
@@ -296,8 +559,11 @@ static void showQualityReport(QWidget *parent, QString folder) {
                 return;
             if (!file.endsWith(".pdf", Qt::CaseInsensitive))
                 file += ".pdf";
-            if (QFileInfo(file) == QFileInfo(pdf))
+            require(QFileInfo(file) != QFileInfo(pdf), "请另选文件名，保留原批次报告");
+            if (!data.empty()) {
+                accuracyPdf(file, stats, data, limits());
                 return;
+            }
             QFile src(pdf);
             QSaveFile dest(file);
             require(src.open(QIODevice::ReadOnly) && dest.open(QIODevice::WriteOnly),
@@ -309,7 +575,7 @@ static void showQualityReport(QWidget *parent, QString folder) {
         },
         "primary");
     for (auto b : {open, exportFile}) {
-        b->setEnabled(QFileInfo::exists(pdf));
+        b->setEnabled(!data.empty() || QFileInfo::exists(pdf));
         actions->addWidget(b);
     }
     actions->addWidget(button("关闭", [&] { dialog.accept(); }, "flat"));

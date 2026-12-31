@@ -11,6 +11,7 @@ void checkGround(QString project, QString screenshot);
 #endif
 using Fn = std::function<void()>;
 QString uiText(const QString &source);
+void showQualityReport(QWidget *parent, QString folder);
 QStringList uiLanguages();
 QStringList publicNotices(const QByteArray &html, QVariantMap *articles = nullptr);
 inline int regionalMap(int region, const QLocale &locale = QLocale::system()) {

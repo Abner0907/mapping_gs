@@ -1,3 +1,5 @@
+#include "accuracy.h"
+#include "quality.h"
 #include "core.h"
 #include <ogr_spatialref.h>
 #include <QSaveFile>
@@ -275,8 +277,16 @@ void cameraReport(Scene &s, const Job &j, QString out) {
     auto pos = j.cfg["pos"].toObject();
     double peak = -1;
     QString worst;
+    const auto local = s.stats.value("任意坐标系基准").toObject();
+    const auto excluded = s.stats.value("排除定位先验的影像").toArray();
+    Array original;
+    const int sourceCrs = local["sourceEPSG"].toInt(s.epsg);
+    s.stats.remove("最大 POS 残差 (m)");
+    s.stats.remove("最大残差照片");
     for (const auto &file : j.photos()) {
         auto ex = cameraExif(file);
+        auto llh = pos.contains(file) ? std::optional<V>(vec(pos[file])) : gps(file);
+        original.append(photoInfo(file, ex, bool(llh)));
         t << csvText(QFileInfo(file).fileName()) << ',' << csvText(ex["model"].toString()) << ','
           << ex["eq35"].toVariant().toString() << ',';
         if (!poses.contains(file)) {
@@ -284,25 +294,26 @@ void cameraReport(Scene &s, const Job &j, QString out) {
             continue;
         }
         auto c = poses[file];
+        const bool rejected = excluded.contains(QFileInfo(file).fileName());
         V p = c.eye + s.origin;
         t << "1," << c.w << ',' << c.h << ',' << c.focal << ',' << c.cx << ',' << c.cy << ',' << p[0]
           << ',' << p[1] << ',' << p[2];
-        auto llh = pos.contains(file) ? std::optional<V>(vec(pos[file])) : gps(file);
-        if (llh && s.epsg && j.cfg["gps"].toBool(true)) {
-            auto d = p - projectGPS(*llh, s.epsg);
+        if (llh && sourceCrs && j.cfg["gps"].toBool(true)) {
+            // Compare both positions in the original projected coordinate system.
+            auto d = surveyPosition(p, local) - projectGPS(*llh, sourceCrs);
             d[2] -= j.cfg["dz"].toDouble();
             t << ',' << d[0] << ',' << d[1] << ',' << d[2] << ',' << cv::norm(d);
-            if (cv::norm(d) > peak) {
+            if (!rejected && cv::norm(d) > peak) {
                 peak = cv::norm(d);
                 worst = QFileInfo(file).fileName();
             }
         } else
             t << ",,,,";
-        t << ',' << c.rowDrift.x << ',' << c.rowDrift.y << ','
-          << int(s.stats["排除定位先验的影像"].toArray().contains(QFileInfo(file).fileName())) << "\n";
+        t << ',' << c.rowDrift.x << ',' << c.rowDrift.y << ',' << int(rejected) << "\n";
     }
     t.flush();
     require(t.status() == QTextStream::Ok && f.commit(), "相机报告写入失败");
+    save(path(out, "capture.json"), {{"photos", original}});
     s.stats["未定位相机"] = j.photos().size() - int(s.cameras.size());
     if (peak >= 0) {
         s.stats["最大 POS 残差 (m)"] = peak;

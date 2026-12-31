@@ -67,7 +67,7 @@ if(EXISTS "${CMAKE_BINARY_DIR}/laszip/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/libl
   install(FILES "${CMAKE_BINARY_DIR}/laszip/usr/lib/${CMAKE_LIBRARY_ARCHITECTURE}/liblaszip.so.8.0.6" DESTINATION lib/mapping-gs RENAME liblaszip.so.8)
   set(CMAKE_INSTALL_RPATH "$ORIGIN/../lib/mapping-gs")
 endif()
-add_library(mapping STATIC src/gcp.cpp src/filelock.cpp src/s3m.cpp src/slpk.cpp src/frames.cpp src/shared.cpp src/laz.cpp src/routes.cpp src/survey.cpp src/gnss.cpp src/stereo.cpp src/delivery.cpp src/compact.cpp src/terrain.cpp src/lidar.cpp src/compute.cpp src/data.cpp src/solve.cpp src/splat.cpp src/products.cpp src/fieldexport.cpp src/pipeline.cpp src/sample.cpp)
+add_library(mapping STATIC src/quality.cpp src/accuracy.cpp src/accuracy_pdf.cpp src/gcp.cpp src/filelock.cpp src/s3m.cpp src/slpk.cpp src/frames.cpp src/shared.cpp src/laz.cpp src/routes.cpp src/survey.cpp src/gnss.cpp src/stereo.cpp src/delivery.cpp src/compact.cpp src/terrain.cpp src/lidar.cpp src/compute.cpp src/data.cpp src/solve.cpp src/splat.cpp src/products.cpp src/fieldexport.cpp src/pipeline.cpp src/sample.cpp)
 target_link_libraries(mapping PUBLIC ${LASZIP} ${QTLIB} GDAL::GDAL mapping_io OpenMP::OpenMP_CXX ${OpenCV_LIBS})
 include(src/i3s.cmake)
 find_package(assimp CONFIG QUIET)

@@ -1,3 +1,5 @@
+#include "accuracy.h"
+#include "quality.h"
 #include "compute.h"
 #include "lidar.h"
 #include <QCryptographicHash>
@@ -271,7 +273,7 @@ Json run(Job j) {
     QString id = QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss-zzz");
     QString out = path(j.dir, "runs/" + id);
     require(QDir().mkpath(out), "无法创建成果目录");
-    Json stats;
+    Json stats, stages, laser;
     QString primary;
     if (type == 2 || type == 3) {
         if (type == 3) {
@@ -369,6 +371,8 @@ Json run(Job j) {
                 require(QFile::copy(tieFile, path(out, "observations.bin")), "空三观测复制失败");
             cameraReport(s, j, out);
             auto residuals = s.stats.take("像控明细").toArray();
+            if (residuals.isEmpty() && !j.sourceAT.isEmpty())
+                residuals = load(path(j.sourceAT, "control.json"))["points"].toArray();
             if (!residuals.isEmpty()) {
                 save(path(out, "control.json"), {{"points", residuals}});
                 QSaveFile csv(path(out, "control.csv"));
@@ -392,9 +396,11 @@ Json run(Job j) {
             save(path(out, "at.json"), metadata(s));
             if (cfg["xml"].toBool())
                 cameraXml(path(out, "at.xml"), s);
+            stages["at"] = elapsed.nsecsElapsed() * 1e-9;
             if (!atOnly && cfg["dense"].toBool(true)) {
                 j.pairBatch = id;
                 densify(s, j);
+                stages["dense"] = elapsed.nsecsElapsed() * 1e-9 - stages.value("at").toDouble();
             }
             if (!atOnly)
                 filterAerialDepth(s, j);
@@ -404,10 +410,14 @@ Json run(Job j) {
         } else {
             require(!photos.isEmpty(), "请添加 LAS 或 PLY");
             mergeClouds(s, photos, j, false);
+            stages["load"] = elapsed.nsecsElapsed() * 1e-9;
+            laser = laserMetrics(s, cfg);
             if (cfg["metric"].toBool() || cfg["epsg"].toInt() > 0)
                 s.unit = "m";
             stripReport(s, j, out);
             adjustLaser(s, j, out);
+            laser["samples"] = laserNeighborhoods(s, cfg["laserControl"].toArray());
+            stages["fit"] = elapsed.nsecsElapsed() * 1e-9 - stages.value("load").toDouble();
             rebase(s, cfg);
             if (cfg["metric"].toBool())
                 s.unit = "m";
@@ -465,9 +475,13 @@ Json run(Job j) {
             }
             s.stats["手动缩放"] = appliedScale;
             flatten(s, j, appliedScale);
+            auto beforeCloud = elapsed.nsecsElapsed();
             prepareCloud(s, j);
+            if (type == 1)
+                stages["filter"] = (elapsed.nsecsElapsed() - beforeCloud) * 1e-9;
             lineCandidates(s, j, out);
             if (cloud) {
+                beforeCloud = elapsed.nsecsElapsed();
                 j.progress(57, "保存点云");
                 writePly(path(out, "cloud.ply"), s, false);
                 primary = "cloud.ply";
@@ -484,6 +498,8 @@ Json run(Job j) {
                 if (cfg["tiles"].toBool() && !cfg["gs"].toBool(true))
                     tiles(path(out, "3dgs/3dgs_pc_pnts"), s);
             }
+            if (type == 1 && cloud)
+                stages["write"] = (elapsed.nsecsElapsed() - beforeCloud) * 1e-9;
             bool laserFusion = type == 1 && cfg["gs"].toBool(true) && !cfg["fusion"].toArray().isEmpty();
             if (laserFusion) {
                 require(!s.splat && s.unit == "m" && s.epsg && !s.stats["输出垂直 EPSG"].toInt(),
@@ -543,7 +559,9 @@ Json run(Job j) {
                 }
                 if (type == 0 || laserFusion) {
                     j.pairBatch = id;
+                    double startGs = elapsed.nsecsElapsed() * 1e-9;
                     optimize(s, j);
+                    stages["gs"] = elapsed.nsecsElapsed() * 1e-9 - startGs;
                 } else if (!s.splat) {
                     initShapes(s);
                     s.stats["高斯来源"] = "点云初始化，无影像训练";
@@ -607,7 +625,9 @@ Json run(Job j) {
                 s.splat = false;
             j.progress(91, "生成测绘成果");
             const auto &survey = geometry.points.empty() ? s : geometry;
+            double startProducts = elapsed.nsecsElapsed() * 1e-9;
             products(survey, s, j, out);
+            stages["products"] = elapsed.nsecsElapsed() * 1e-9 - startProducts;
             if (cfg["editorPackage"].toBool()) {
                 if (QFileInfo(path(out, "surface.ply")).isFile() && !survey.cameras.empty())
                     exchangeBundle(survey, j, out);
@@ -719,7 +739,21 @@ Json run(Job j) {
     if (!type && cfg["verticalOut"].toInt())
         cfg.insert("pos", inputPos);
     save(path(out, "settings.json"), cfg);
-    pdfReport(path(out, "quality.pdf"), stats);
+    if (type <= 1)
+        save(path(out, "report-context.json"),
+             {{"system", qualitySystem()}, {"stages", stages}, {"laser", laser}});
+    if (!type || (type == 1 && stats.contains("输入点云文件"))) {
+        const auto data = accuracyData(out, stats);
+        save(path(out, "accuracy.json"), data);
+        accuracyPdf(path(out, "quality.pdf"), stats, data);
+        for (auto v : data["products"].toObject()["maps"].toArray()) {
+            auto map = v.toObject();
+            auto sub = map["gs"].toBool() ? path(out, "3dgs/3dgs_dom_tif") : out;
+            accuracyPdf(path(sub, "quality-2d.pdf"), stats, data, {}, map);
+        }
+    } else {
+        pdfReport(path(out, "quality.pdf"), stats);
+    }
     save(path(out, "quality.json"), stats);
     save(path(j.dir, "latest.json"), {{"id", id}, {"primary", primary}});
     if (j.notify)

@@ -261,6 +261,13 @@ Json cameraExif(QString file) {
     char value[200] = {};
     if (auto model = exif_content_get_entry(d->ifd[EXIF_IFD_0], EXIF_TAG_MODEL))
         out["model"] = QString::fromUtf8(exif_entry_get_value(model, value, sizeof(value))).trimmed();
+    for (int tag : {0xa431, 0xa434, 0xa435}) {
+        if (auto entry = exif_content_get_entry(d->ifd[EXIF_IFD_EXIF], ExifTag(tag)))
+            out[tag == 0xa431   ? "bodySerial"
+                : tag == 0xa434 ? "lens"
+                                : "lensSerial"] =
+                QString::fromUtf8(exif_entry_get_value(entry, value, sizeof(value))).trimmed();
+    }
     auto e = exif_content_get_entry(d->ifd[EXIF_IFD_EXIF], ExifTag(0xa405));
     if (e && e->format == EXIF_FORMAT_SHORT && e->size >= 2) {
         int mm = exif_get_short(e->data, exif_data_get_byte_order(d.get()));

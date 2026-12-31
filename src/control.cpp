@@ -1390,10 +1390,7 @@ class GroundEditor final : public QDialog {
         right->addWidget(usePos);
         reportButton = button(
             "质量报告  ↗",
-            [this] {
-                require(QDesktopServices::openUrl(QUrl::fromLocalFile(path(batch, "quality.pdf"))),
-                        "无法打开质量报告");
-            },
+            [this] { showQualityReport(this, batch); },
             "flat");
         right->addLayout(row({reportButton, button("保存草稿", [this] { saveDraft(); })}));
         atButton = button("空三", [this] { runAT(false); });

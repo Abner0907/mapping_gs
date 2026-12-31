@@ -1,5 +1,6 @@
 #include "compute.h"
 #include "fieldexport.h"
+#include <QElapsedTimer>
 #include <gdal_priv.h>
 #include <gdal_alg.h>
 #include <gdalwarper.h>
@@ -840,6 +841,8 @@ QString prepareEditor(const QString &batch, const Job &job) {
 static void surface(const Scene &s, const Scene &appearance, const Job &j, QString folder, bool ground) {
     GDALAllRegister();
     auto [lo, hi] = s.bounds();
+    QElapsedTimer drawing;
+    drawing.start();
     bool raster = ground || j.cfg["dom"].toBool(), mesh = !ground && j.cfg["mesh"].toBool();
     if (!raster && !mesh)
         return;
@@ -1078,6 +1081,7 @@ static void surface(const Scene &s, const Scene &appearance, const Job &j, QStri
         require(points.commit(), "点网格保存失败");
     }
     checkStop();
+    double gridTime = drawing.nsecsElapsed() * 1e-9;
     auto heights = output(path(folder, name + ".tif"), dsm, gt, crs);
     splitTiff(folder, name, dsm, gt, crs, edge);
     bool overview = visibleMap && scene == 0 && s.unit == "m" && gsd <= 5.;
@@ -1231,12 +1235,20 @@ static void surface(const Scene &s, const Scene &appearance, const Job &j, QStri
              {"已定位相机", "未定位相机", "重投影 RMS (px)", "检查点 RMS (m)", "控制点 RMS (m)"})
             if (s.stats.contains(key))
                 report[key] = s.stats[key];
+        report["表面插值 (s)"] = gridTime;
         save(path(folder, "quality-2d.json"), report);
-        pdfReport(path(folder, "quality-2d.pdf"), report, "二维地图质量报告");
+        if (j.cfg["type"].toInt())
+            pdfReport(path(folder, "quality-2d.pdf"), report, "二维地图质量报告");
     }
     checkStop();
     output(path(folder, "DOM.tif"), color, gt, crs);
     splitTiff(folder, "DOM", color, gt, crs, edge);
+    if (!j.cfg["projectionSurface"].toBool()) {
+        auto file = path(folder, "quality-2d.json");
+        auto info = load(file);
+        info["正射与栅格输出 (s)"] = drawing.nsecsElapsed() * 1e-9 - gridTime;
+        save(file, info);
+    }
 }
 void products(const Scene &s, const Scene &appearance, const Job &j, QString folder) {
     if (j.cfg["mesh"].toBool() && j.cfg["dom"].toBool()) {
