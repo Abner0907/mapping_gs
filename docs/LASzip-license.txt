@@ -1,0 +1,170 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: LASzip
+Source: https://github.com/LASzip/LASzip
+
+Files: *
+Copyright: 2022, Rapidlasso GmbH
+License: Apache-2.0
+Comment:
+ LASzip was relicensed to Apache Public License 2.0 by Rapidlasso, GmbH in
+ January 2022. This relicense corresponds to only software in the
+ LASzip GitHub repository at https://github.com/LASzip/LASzip and
+ none of the LAStools software that lives at https://github.com/LAStools/LAStools/
+ There are duplicates of a number of files in both repositories. Developers
+ wishing to use APL versions must use the ones in the LASzip repository.
+
+Files: src/arithmeticdecoder.cpp
+       src/arithmeticdecoder.hpp
+       src/arithmeticencoder.cpp
+       src/arithmeticencoder.hpp
+       src/arithmeticmodel.cpp
+       src/arithmeticmodel.hpp
+Copyright: 2019, Amir Said <said@ieee.org>
+           2019, William A. Pearlman <pearlw@ecse.rpi.edu>
+           2005-2021, Martin Isenburg <martin.isenburg@rapidlasso.com>
+Comment: From the FastAC header:
+ .
+  The only purpose of this program is to demonstrate the basic principles
+  of arithmetic coding. The original version of this code can be found in
+  Digital Signal Compression: Principles and Practice
+  (Cambridge University Press, 2011, ISBN: 9780511984655)
+ .
+  A description of the arithmetic coding method used here is available in
+ .
+  Lossless Compression Handbook, ed. K. Sayood
+  Chapter 5: Arithmetic Coding (A. Said), pp. 101-152, Academic Press, 2003
+ .
+  A. Said, Introduction to Arithetic Coding Theory and Practice
+  HP Labs report HPL-2004-76  -  http://www.hpl.hp.com/techreports/
+ .
+ The license terms for the FastAC code originally didn't allow
+ modification, it was relicensed to BSD-2-Clause in 2019.
+ .
+ See: https://bugzilla.redhat.com/show_bug.cgi?id=1674537
+License: Apache-2.0 and BSD-2-clause
+
+Files: src/endian.hpp
+Copyright: 2007, Mateusz Loskot <mateusz@loskot.net>
+           2006, John Maddock
+           2005, Caleb Epstein
+           1997, Silicon Graphics Computer Systems, Inc.
+Comment: SGI copyright:
+ Permission to use, copy, modify, distribute and sell this software
+ and its documentation for any purpose is hereby granted without fee,
+ provided that the above copyright notice appear in all copies and
+ that both that copyright notice and this permission notice appear
+ in supporting documentation.  Silicon Graphics makes no
+ representations about the suitability of this software for any
+ purpose.  It is provided "as is" without express or implied warranty.
+ .
+ Copyright notice reproduced from <boost/detail/limits.hpp>, from
+ which this code was originally taken.
+ .
+ Modified by Caleb Epstein to use <endian.h> with GNU libc and to
+ defined the BOOST_ENDIAN macro.
+License: BSL-1.0
+
+Files: cmake/macros.cmake
+Copyright: 2012, Open Perception, Inc
+           2009-2012, Willow Garage, Inc
+License: BSD-3-clause
+
+Files: debian/*
+License: Apache-2.0
+Copyright: 2023, Timo Röhling <roehling@debian.org>
+           2018-2021, Bas Couwenberg <sebastic@debian.org>
+
+License: Apache-2.0
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+ .
+     http://www.apache.org/licenses/LICENSE-2.0
+ .
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ .
+ On Debian systems, the full license text is also available in
+ /usr/share/common-licenses/Apache-2.0
+
+License: BSD-2-clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ .
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following
+    disclaimer in the documentation and/or other materials provided
+    with the distribution.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+ INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: BSD-3-clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ .
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+  * Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following
+    disclaimer in the documentation and/or other materials provided
+    with the distribution.
+  * Neither the name of the copyright holder(s) nor the names of its
+    contributors may be used to endorse or promote products derived
+    from this software without specific prior written permission.
+ .
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+ INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ POSSIBILITY OF SUCH DAMAGE.
+
+License: BSL-1.0
+ Boost Software License - Version 1.0 - August 17th, 2003
+ .
+ Permission is hereby granted, free of charge, to any person or organization
+ obtaining a copy of the software and accompanying documentation covered by
+ this license (the "Software") to use, reproduce, display, distribute,
+ execute, and transmit the Software, and to prepare derivative works of the
+ Software, and to permit third-parties to whom the Software is furnished to
+ do so, all subject to the following:
+ .
+ The copyright notices in the Software and this entire statement, including
+ the above license grant, this restriction and the following disclaimer,
+ must be included in all copies of the Software, in whole or in part, and
+ all derivative works of the Software, unless such copies or derivative
+ works are solely in the form of machine-executable object code generated by
+ a source language processor.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
+ SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
+ FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
+ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ DEALINGS IN THE SOFTWARE.
+

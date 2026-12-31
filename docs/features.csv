@@ -1,0 +1,365 @@
+﻿序号,模块,分组,参考功能,本工程覆盖,原手册链接,本次核对说明
+1,首页与任务库,地图,搜索地名并定位,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,可用内置地名、导入的地名 CSV 和经纬度，支持包含关键词的候选列表。范围取决于本地地名库
+2,首页与任务库,地图,按飞行器位置或网络位置回到地图中心,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,地图与图层可选择本机 UDP 端口接收 NMEA GGA。定位优先回到有效飞行器位置，超时五秒隐藏标志。也可使用 GeoClue 网络位置或最近航片。回环报文测试通过，需外部飞行器转发服务，未连接实机
+3,首页与任务库,地图,在标准、卫星、路网底图间切换,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,下拉切换标准街道、卫星及路网。卫星和路网需先配置有使用权限的 HTTPS XYZ 服务，未提供厂商密钥
+4,首页与任务库,地图,勾选一张或多张自建地图,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,首页图层可同时载入和开关带投影的 RGB GeoTIFF
+5,首页与任务库,地图,显示或隐藏限飞区,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,地图与图层中可统一显示或隐藏限制范围，并保留开关。支持本地和手动指定 HTTPS 的 KML 或 GeoJSON，含多面与孔洞。仅验收图层显隐，未接入 DJI 实时空域，不能据此判断飞行许可
+6,首页与任务库,地图,左键拖动平移，滚轮或加减号缩放,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+7,首页与任务库,任务库,按任务类型切换标签,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,任务库按重建、航线草稿分类，点击项目名称旁的编辑按钮或标题改名
+8,首页与任务库,任务库,箭头收起或展开任务列表,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+9,首页与任务库,任务库,筛选任务类型,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+10,首页与任务库,任务库,按名称、创建时间或修改时间排序,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+11,首页与任务库,任务库,关键词搜索项目,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+12,首页与任务库,任务库,选择多项后导出或删除,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,任务库多选后可导出、移至回收站或单独清理当前缓存
+13,首页与任务库,任务库,导入已导出的任务,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,从任务库导入 ZIP。用大疆公开二维样包核验，恢复了 53 张航片的顺序、位置、姿态、一组预标定内参、DOM 与 DSM。能重新空三。仅按随包影像清单和标准文件恢复，私有索引原样保留，不恢复历史缓存或全部选项
+14,首页与任务库,任务库,进入重建和设备管理,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,页底打开重建管理，页顶进入共享设备列表与进度
+15,首页与任务库,任务卡,新建项目并选择类型,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+16,首页与任务库,任务卡,单击选中，双击进编辑页,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+17,首页与任务库,任务卡,点击名称直接改名,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,任务库按重建、航线草稿分类，点击项目名称旁的编辑按钮或标题改名
+18,首页与任务库,任务卡,复制项目并沿用已有设置和适用的空三成果,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,复制保留设置与 ROI，复制当前缓存，同一空三签名时复用
+19,首页与任务库,任务卡,在资源管理器打开任务目录,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+20,首页与任务库,任务卡,选择删除项目或只清除缓存,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,任务库多选后可导出、移至回收站或单独清理当前缓存
+21,首页与任务库,任务卡,打包任务参数及选定数据,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,可选择原片与融合数据、历史批次和标注，支持纯参数包
+22,首页与任务库,任务卡,转交已安装的大疆智模编辑,部分,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,任务库和项目内可分别选择编辑三维网格或点云，打开关联 DMEP、导出可迁移网格目录或用本机程序打开点云。无法新建智模原生工程，未在安装智模的 Windows 端验收
+23,首页与任务库,成果标记,AT 为空三，2D 为二维，2DM 为多光谱,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+24,首页与任务库,成果标记,3D 为三维，Mesh 为网格，GS 为高斯泼溅,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+25,首页与任务库,成果标记,PC 为点云，LPC 为激光雷达点云,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,
+26,账号与偏好,激活,在线登录后激活并绑定设备,不纳入,https://terra.dji.com/user-manual/cn/overview/activation-and-binding.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+27,账号与偏好,激活,离线环境按许可证流程激活,不纳入,https://terra.dji.com/user-manual/cn/overview/activation-and-binding.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+28,账号与偏好,用户中心,检查账号与登录状态,不纳入,https://terra.dji.com/user-manual/cn/more-features/user-center.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+29,账号与偏好,用户中心,管理许可证、查看购买和绑定信息,不纳入,https://terra.dji.com/user-manual/cn/more-features/user-center.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+30,账号与偏好,用户中心,按证书资格申请解绑，试用证书不支持,不纳入,https://terra.dji.com/user-manual/cn/more-features/user-center.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+31,账号与偏好,用户中心,查看消息中心,已有,https://terra.dji.com/user-manual/cn/more-features/user-center.html,右侧用户中心及消息快捷入口支持按版本或新闻与活动筛选、搜索、未读标记、离线缓存、按需打开时刷新和文章直达。实测两条版本及 13 条 DJI 公开新闻。范围仅限本机及公开消息，无账号定向推送
+32,账号与偏好,用户中心,关于页面查看版本及隐私政策,已有,https://terra.dji.com/user-manual/cn/more-features/user-center.html,使用帮助显示版本和隐私说明，偏好设置独立控制联网底图
+33,账号与偏好,用户中心,退出账号,不纳入,https://terra.dji.com/user-manual/cn/more-features/user-center.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+34,账号与偏好,账号菜单,查看解禁证书列表,不纳入,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+35,账号与偏好,账号菜单,调整隐私数据开关,已有,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,使用帮助显示版本和隐私说明，偏好设置独立控制联网底图
+36,账号与偏好,试用,通过官网申请或核查设备附带试用资格,不纳入,https://terra.dji.com/user-manual/cn/overview/software-trial.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+37,账号与偏好,基础设置,天地图或谷歌地图，取决于地区,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,地区可跟随系统、选中国大陆或海外。按地区切换天地图或 Google Maps，支持手动选择地图、会话密钥和离线模式。测试仅覆盖分流逻辑，未调用付费服务
+38,账号与偏好,基础设置,公制或英制长度,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,
+39,账号与偏好,基础设置,面积显示为平方米、平方公里、亩或公顷,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,
+40,账号与偏好,基础设置,摄氏度或华氏度,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,
+41,账号与偏好,基础设置,选择界面语言，共九种,部分,https://terra.dji.com/user-manual/cn/more-features/settings.html,九种界面语言可选并保存，581 行九列词条覆盖主页、项目、交接、导出和常用对话框，逐语言检查通过。部分译文由本地模型辅助，部分专业词条有待校订，动态错误、报告和说明仍有中文
+42,账号与偏好,重建设置,开启或关闭启动前的参数检查列表,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,
+43,账号与偏好,重建设置,查看、导入或导出自定义相机内参,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,按相机型号查看和编辑归一化焦距、主点，可导入导出 JSON
+44,账号与偏好,设备管理,性能模式选标准、高性能或自定义核心数,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,偏好设置提供标准、高性能、自定义线程，空三和训练缓存可指定位置
+45,账号与偏好,设备管理,调整本机电源模式,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,本机偏好可选择系统电源模式或用户级桌面登录启动，依赖宿主支持，实际系统设置未更改
+46,账号与偏好,设备管理,指定本机缓存目录,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,偏好设置提供标准、高性能、自定义线程，空三和训练缓存可指定位置
+47,账号与偏好,设备管理,设置开机启动,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,本机偏好可选择系统电源模式或用户级桌面登录启动，依赖宿主支持，实际系统设置未更改
+48,账号与偏好,设备管理,打开集群设备管理 Beta,已有,https://terra.dji.com/user-manual/cn/more-features/settings.html,顶栏集群设备管理 Beta 可浏览、创建、加入或解散共享队列。采用独立协议，不连接厂商服务
+49,影像与定位,可见光项目,输入任务名称并指定项目路径,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,
+50,影像与定位,可见光项目,按文件或文件夹添加影像，文件夹含子目录,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,
+51,影像与定位,可见光项目,修改项目存储位置时迁移项目文件,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,项目内或任务库可迁移，含隐藏缓存、单设缓存目录与清单中的内嵌路径。原项目保留备份。外部素材引用不变，路径变化可能导致缓存重新计算
+52,影像与定位,可见光项目,导入第三方相机影像,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,
+53,影像与定位,输入格式,JPG、JPEG 或受支持的禅思 L3 HEIC,已有,https://terra.dji.com/user-manual/cn/overview/software-version.html,读取 JPEG 和 libheif 可解码的 HEIC 主图及 EXIF。用 2 号原片转码核对 GPS、等效焦距和相机信息，另测 L3 标识及左右相机文件名。无实机 L3 原片验收
+54,影像与定位,输入格式,视频支持 MP4、TS,已有,https://terra.dji.com/user-manual/cn/overview/software-version.html,MP4 和 TS 使用 OpenCV 解码，TS 顺序扫描计帧。用 25 fps 的 MPEG-4 和 MPEG-2 样例验证，依赖本机解码器
+55,影像与定位,视频抽帧,选择视频进入抽帧面板,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,
+56,影像与定位,视频抽帧,拖动时间轴截取一段，每条视频限一段,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,起点、终点可拖动或输入秒数，每次选择一个区间
+57,影像与定位,视频抽帧,自动筛关键帧或手动指定间隔,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,间隔为零时以拉普拉斯清晰度选帧并剔除重复画面，正值按指定时间间隔抽取
+58,影像与定位,视频抽帧,确认抽帧并在照片管理中检查 image/keyframes 下的结果,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,素材管理可按目录筛选，悬停查看路径，联动高亮本地 POS 拍摄点
+59,影像与定位,照片管理,点击照片数量按文件夹浏览,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,素材管理可按目录筛选，悬停查看路径，联动高亮本地 POS 拍摄点
+60,影像与定位,照片管理,显示拍照点，列表选中时地图同步高亮,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,素材管理可按目录筛选，悬停查看路径，联动高亮本地 POS 拍摄点
+61,影像与定位,照片管理,悬停文件夹查原路径,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,素材管理可按目录筛选，悬停查看路径，联动高亮本地 POS 拍摄点
+62,影像与定位,照片管理,手绘边界或加载 KML 范围,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,手绘或读取 KML 第一个外环，拖动及删除顶点，选中内外后移除。无 POS 的影像不参加区域判断
+63,影像与定位,照片管理,拖动边界点调整区域或清空边界,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,手绘或读取 KML 第一个外环，拖动及删除顶点，选中内外后移除。无 POS 的影像不参加区域判断
+64,影像与定位,照片管理,按范围保留或移除照片,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,手绘或读取 KML 第一个外环，拖动及删除顶点，选中内外后移除。无 POS 的影像不参加区域判断
+65,影像与定位,照片 POS,导出已有位置姿态数据,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,CSV、TSV、空格或分号，支持跳过行、列映射、位置与已导入姿态角导出
+66,影像与定位,照片 POS,导入时设文件格式、跳过行数与分隔符,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,CSV、TSV、空格或分号，支持跳过行、列映射、位置与已导入姿态角导出
+67,影像与定位,照片 POS,映射坐标及姿态字段,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,CSV、TSV、空格或分号，支持跳过行、列映射、位置与已导入姿态角导出
+68,影像与定位,照片 POS,指定 POS 坐标系统、高程及高度偏移,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,POS 导入指定 EPSG 与字段，支持带地理变换的高程异常网格双线性内插，正高、椭球高双向换算及额外偏移
+69,影像与定位,照片 POS,配置姿态角和 POS 精度,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,POS 可选无角度、YPR 或 OPK。分别设水平、高程和姿态标准差，POS 联合平差可使用相机旋转先验。须核对角度约定
+70,影像与定位,本地 PPK,添加基站文件进行受支持影像的定位后处理,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,可见光照片 POS 的本地 PPK 设置按照片父目录划分架次。支持文件名形式 MRK、机载 RTCM3、RINEX 基站或含 RTCM3 的 DAT 等。读取基站 XYZ，支持手填 EPSG 4978。先检查固定、浮点和未覆盖曝光。51 张原片实测，非全固定保留原定位
+71,影像与定位,相机信息,按相机名称核查参数,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,相机内参表按 EXIF 型号分组
+72,影像与定位,相机信息,通过高级设置处理相机参数,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/importing-data.html,按相机型号查看和编辑归一化焦距、主点，可导入导出 JSON
+73,坐标与控制点,输出坐标系,选已知坐标系或任意坐标系,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,底部坐标系进入已知或任意坐标。可见光项目支持米制投影 EPSG 或局部坐标、目标原点和水平旋转。实测保存局部转换参数与相机姿态，缺少绝对定位时不会自动定标
+74,坐标与控制点,输出坐标系,设置水平参考系和垂直参考系,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,可见光项目输入可设水平和垂直基准。输出对 WGS84 椭球高 POS 按指定垂直 EPSG 进行网格转换，失败即停止。实测 32651 + 5773 的 GeoTIFF 和 LAS 1.4，要求本机转换网格与同基准控制点
+75,坐标与控制点,输出坐标系,从 PRJ 导入定义,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,POS 导入直接读取 PRJ / WKT，验证了无 EPSG 的自定义横轴墨卡托。输出设置的 PRJ 仍须匹配米制 EPSG
+76,坐标与控制点,输出坐标系,导入大地水准面或指定高度偏移,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,POS 导入指定 EPSG 与字段，支持带地理变换的高程异常网格双线性内插，正高、椭球高双向换算及额外偏移
+77,坐标与控制点,输出坐标系,自定义模型原点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,在已有米制模型或局部模型上重设 XYZ 原点，保持世界坐标
+78,坐标与控制点,七参数转换,输入或导入转换所需同名点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,同名点工具支持输入或导入坐标、经纬度投影、七参数拟合、残差与参数 JSON 往返
+79,坐标与控制点,七参数转换,选择经纬高或投影坐标输入方式,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,同名点工具支持输入或导入坐标、经纬度投影、七参数拟合、残差与参数 JSON 往返
+80,坐标与控制点,七参数转换,计算转换参数并检查结果,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,同名点工具支持输入或导入坐标、经纬度投影、七参数拟合、残差与参数 JSON 往返
+81,坐标与控制点,七参数转换,保存或导入转换参数,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/coordinate-system.html,同名点工具支持输入或导入坐标、经纬度投影、七参数拟合、残差与参数 JSON 往返
+82,坐标与控制点,像控点和约束,导入照片后从空三面板打开,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,可见光预处理面板打开像控点和约束，支持两端点已知距离，其他项目隐藏该入口
+83,坐标与控制点,像控点和约束,在点列表、空三视图、照片库及刺点区之间联动,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,点表、空三俯视图、相机、照片库和放大刺点区联动，选点后标出机位和辅助位置
+84,坐标与控制点,像控点和约束,导入 TXT 或 CSV 点文件并匹配坐标系和数据列,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,TXT、CSV、TSV 选择字段列序、表头行数、源 EPSG 和米制目标 EPSG。局部坐标按同一框架导入
+85,坐标与控制点,像控点和约束,设置控制点参与解算，检查点只用于验证,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
+86,坐标与控制点,像控点和约束,添加、选中或删除点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
+87,坐标与控制点,像控点和约束,筛出带控制点的影像,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,按当前点筛选已刺点照片
+88,坐标与控制点,刺点与检查,在多张照片定位同一实物点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
+89,坐标与控制点,刺点与检查,按素材使用自动像控辅助,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,两幅已定位照片刺点后投影其余机位，基于纹理相关及多参考一致性提出候选，确认后写入
+90,坐标与控制点,刺点与检查,调整刺点并检查重投影误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,双击修正，显示单片像点误差和 RMS。完成空三后查看逐点三轴残差、三维误差与 control.csv
+91,坐标与控制点,刺点与检查,查看三维点误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,双击修正，显示单片像点误差和 RMS。完成空三后查看逐点三轴残差、三维误差与 control.csv
+92,坐标与控制点,刺点与检查,切换是否使用影像 POS 约束,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
+93,坐标与控制点,缩放约束,仅可见光任务可用,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,可见光预处理面板打开像控点和约束，支持两端点已知距离，其他项目隐藏该入口
+94,坐标与控制点,缩放约束,添加已知长度的约束并刺两个端点,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
+95,坐标与控制点,缩放约束,填入实际距离，复核端点误差,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/GCP.html,
+96,空三与二维,预处理 AT,选择单机或授权的集群计算,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,按本轮范围不核验授权。空三和高斯分别可选本机或集群，以阶段为单位分配，未在多台物理机上联合验证
+97,空三与二维,预处理 AT,按普通、环绕或电力线采集方式选择航线类型,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,可选择普通、环绕、电力线，后者启用几何候选线筛选。未做电力线路独立精度验收
+98,空三与二维,预处理 AT,高低两档特征点密度,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,
+99,空三与二维,预处理 AT,接入像控点和缩放约束,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,可见光预处理面板打开像控点和约束，支持两端点已知距离，其他项目隐藏该入口
+100,空三与二维,预处理 AT,设置是否输出 XML,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,
+101,空三与二维,预处理 AT,按素材开启 RS 优化,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,按单张相机和航线判断 M4T、M4TD 资格，混合素材只对符合条件的帧进行行偏移估计，按留出观测复核，校正训练和交换影像。用模拟行偏移测试，未验实机滚动快门
+102,空三与二维,预处理 AT,按条件开启禅思 L3 素材优化,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,按 L3 标识、双相机和弱 RTK 情况加强时序和跨带匹配，支持剔除转弯处的短段异常位置约束。实拍 RTK 影像加模拟机型与异常先验，排除 4 个错误先验，51 张定位。缺真实 L3 设备检验
+103,空三与二维,空三报告,检查校准影像数量及相机校准状态,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,空三记录已定位、未定位、内参、POS 残差，PPK 模式按曝光检查解类型
+104,空三与二维,空三报告,核查 RTK、误差和相机信息,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/aerotriangulation.html,空三记录已定位、未定位、内参、POS 残差，PPK 模式按曝光检查解类型
+105,空三与二维,单独空三,先只解算相机和稀疏点，再决定后续成果,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+106,空三与二维,二维地图,开启二维输出并选择计算模式,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,模块分别选单机或共享节点。混合模式先发布空三，按计算模式归并输出并保留独立批次。雷达从已解算点云开始
+107,空三与二维,二维地图,按许可选择城市、农田或果树场景,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,二维地图提供测绘（城市）、农田、果树。按场景控制自动三角边阈值，米制测绘在像元不大于 5 m 时附带 5 m DSM。无厂商许可联动
+108,空三与二维,二维地图,选高、中、低分辨率或自定义 cm/px,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,高、中、低对应地图长边目标 2560、1280、640 像素，米制项目可自定义 cm/px
+109,空三与二维,二维地图,配置分幅输出,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,
+110,空三与二维,二维地图,开启智能补洞,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,开关和可选半径，连通域排除外部、GDAL 对内部空洞插值，自动半径随质量调整
+111,空三与二维,二维地图,查看 DOM、DSM 和二维质量报告,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,DOM 和 DSM 可从底栏切换，另有二维报告 PDF 和 JSON，含有效面积、空洞、分辨率、高程分布及已有检查点误差
+112,空三与二维,兴趣区域 ROI,完成空三后进入区域编辑,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,
+113,空三与二维,兴趣区域 ROI,选择自动范围、最大范围或重置,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,空三后可调自动或最大范围，编辑顶点、Ctrl 拖动、Delete 删除、重置和应用。二维和高斯共用边界，支持复制至独立网格边界
+114,空三与二维,兴趣区域 ROI,在边界框中编辑、移动、删除或清空边界,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,空三后可调自动或最大范围，编辑顶点、Ctrl 拖动、Delete 删除、重置和应用。二维和高斯共用边界，支持复制至独立网格边界
+115,空三与二维,兴趣区域 ROI,调整视角后应用区域,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,空三后可调自动或最大范围，编辑顶点、Ctrl 拖动、Delete 删除、重置和应用。二维和高斯共用边界，支持复制至独立网格边界
+116,空三与二维,兴趣区域 ROI,复制范围至三维重建,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/2D-map.html,空三后可调自动或最大范围，编辑顶点、Ctrl 拖动、Delete 删除、重置和应用。二维和高斯共用边界，支持复制至独立网格边界
+117,三维网格,Mesh,打开三维网格并选择计算模式,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,模块分别选单机或共享节点。混合模式先发布空三，按计算模式归并输出并保留独立批次。雷达从已解算点云开始
+118,三维网格,Mesh,高、中、低三档质量,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,网格高、中、低分别按 1、2、4 的采样步长构网，可叠加自定义保留比例
+119,三维网格,Mesh,按百分比保留三角面,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,按筛选后面数设置三角面保留比例，VTK 9 简化并记录实际比例。已用 55% 检查 OBJ、PLY 和分块一致性
+120,三维网格,Mesh,选择 B3DM、OSGB、S3MB、PLY、OBJ、I3S 或 FBX,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,可选 B3DM、OSGB、S3MB、PLY、OBJ、分块 OBJ、I3S（SLPK）及 FBX。I3S 需要米制投影。RTK 单瓦片 S3MB 网格通过 SuperMap 公开解析器，SLPK 解压回读 32 个几何节点。仅地表网格与顶点色，未做商业软件兼容认证
+121,三维网格,三维分块,设置兴趣区域与分块方式,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,
+122,三维网格,三维分块,按单块内存限制或自定义边长规划,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,按可用内存、指定单块内存或指定边长规划。可用成果坐标指定起点、重置、预览局部密度与预计拆分量。分块 OBJ 逐块限制导出工作量，初始三角化仍使用全局内存
+123,三维网格,三维分块,查看预计内存、分块数量和边长,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,三维网格中实时估算边长、块数和内存，可调整 XY 起点，查看格网并应用。估算需已加载空三或点云
+124,三维网格,三维分块,调整分块起始点并显示分块,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,三维网格中实时估算边长、块数和内存，可调整 XY 起点，查看格网并应用。估算需已加载空三或点云
+125,三维网格,三维分块,确认分块方案,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,三维网格中实时估算边长、块数和内存，可调整 XY 起点，查看格网并应用。估算需已加载空三或点云
+126,三维网格,水面与修模,设置水面平整,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,
+127,三维网格,水面与修模,开启成果适配大疆智模以预生成交接文件,部分,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,按空间切分 B3DM，单块不超过 22 万三角面。可导出 PLY、清单、AT XML 和校正照片。实测 8 块合计 1708028 面，51 张照片引用及 62 份摘要回读一致。仍缺少原生 DMEP 和智模兼容性验收
+128,三维网格,水面与修模,将网格或点云转交智模，实际编辑在独立应用中完成,部分,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/3D-mesh.html,任务库和项目内可分别选择编辑三维网格或点云，打开关联 DMEP、导出可迁移网格目录或用本机程序打开点云。无法新建智模原生工程，未在安装智模的 Windows 端验收
+129,高斯泼溅 3DGS,可见光 GS,在可见光重建中打开高斯泼溅,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,
+130,高斯泼溅 3DGS,可见光 GS,选择本机计算或授权集群,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,按本轮范围不核验授权。空三和高斯分别可选本机或集群，以阶段为单位分配，未在多台物理机上联合验证
+131,高斯泼溅 3DGS,可见光 GS,按本机能力配置多卡并行,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,可指定单卡或全部可用卡。按每张卡的流多处理器数量划分视图行，整轮调色合并梯度。单卡双会话按 2 比 3 实测与整帧结果一致。此处只计本地分配与计算能力，未在多物理卡验证速度及稳定性
+132,高斯泼溅 3DGS,可见光 GS,先做空三检查覆盖及质量,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,
+133,高斯泼溅 3DGS,质量,预览用于外业覆盖检查，不能代表成品画质,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,三个质量档标明用途并使用不同训练分辨率、步数、点预算和分块上限。均以本地 51 张航片跑通，不作厂商质量承诺
+134,高斯泼溅 3DGS,质量,高用于常规交付,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,低起伏航带启用跨片校核、粗到细优化和一阶球谐颜色。51 张 RTK 航片两档重建均通过，清晰度受重叠与训练尺寸限制
+135,高斯泼溅 3DGS,质量,极高增加分块和文件体积，耗时也增加,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,低起伏航带启用跨片校核、粗到细优化和一阶球谐颜色。51 张 RTK 航片两档重建均通过，清晰度受重叠与训练尺寸限制
+136,高斯泼溅 3DGS,成果格式,TerraGS 为必选原生格式,不纳入,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,本轮按用户要求排除，保留原编号供查阅
+137,高斯泼溅 3DGS,成果格式,可加选 PLY 用于第三方工具,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,标准小端二进制 PLY。保存直流及一阶球谐颜色、尺度和四元数，可读旧版直流颜色
+138,高斯泼溅 3DGS,成果格式,可加选 3D Tiles 用于分层浏览,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,分层瓦片包含一阶球谐高斯 GLB，使用局部原点，需查看器支持相应扩展
+139,高斯泼溅 3DGS,成果格式,一次任务可以同时产出多个格式,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,
+140,高斯泼溅 3DGS,范围及表面,空三完成后编辑兴趣区域 ROI,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,
+141,高斯泼溅 3DGS,范围及表面,水面平整用于改善水域噪点与拼接,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,
+142,高斯泼溅 3DGS,范围及表面,开启生成 DOM 得到模型正射投影,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/gaussian-splatting.html,
+143,高斯泼溅 3DGS,激光雷达 GS,以禅思 L3 点云和可见光数据进行融合重建,已有,https://terra.dji.com/user-manual/cn/lidar/gaussian-splatting.html,激光任务可添加定位航片，对已解算的同基准米制 LAS/LAZ 与航片执行空三、视场筛选、航带边缘补点和 CUDA 训练。实测摄影测量 LAS 与 51 张航片。未验证 L3 实采数据，原生负载解算限制见 167
+144,高斯泼溅 3DGS,激光雷达 GS,选择预览、高或极高,已有,https://terra.dji.com/user-manual/cn/lidar/gaussian-splatting.html,三个质量档标明用途并使用不同训练分辨率、步数、点预算和分块上限。均以本地 51 张航片跑通，不作厂商质量承诺
+145,高斯泼溅 3DGS,激光雷达 GS,选择额外 PLY、3D Tiles 与 DOM 输出,已有,https://terra.dji.com/user-manual/cn/lidar/gaussian-splatting.html,可独立勾选 PLY、分层 GLB 3D Tiles、高斯 DOM。RTK 已实测关闭 PLY 和全部勾选两种组合
+146,高斯泼溅 3DGS,交付目录,在项目的 3dgs 文件夹核对 3dgs_terrags、3dgs_ply、3dgs_3dtiles,已有,https://terra.dji.com/user-manual/cn/lidar/gaussian-splatting.html,批次中有 3dgs/manifest.json、3dgs_mgs 以及可选的 3dgs_ply、3dgs_3dtiles、3dgs_dom_tif。RTK 融合批次核验四种输出。已将 136 排除，MGS 只供本程序使用
+147,高斯泼溅 3DGS,交付目录,按任务检查椭球点云 3dgs_pc_las、3dgs_pc_pnts,已有,https://terra.dji.com/user-manual/cn/lidar/gaussian-splatting.html,
+148,高斯泼溅 3DGS,交付目录,生成 DOM 后查找 3dgs_dom_tif,已有,https://terra.dji.com/user-manual/cn/lidar/gaussian-splatting.html,
+149,高斯泼溅 3DGS,查看 GS,从成果视图进入 3D 检查高斯模型,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,航片视角提供原片卷帘、缩放、覆盖标色和逐机位对比。可选生成独立单视角估计预览，禁止基于该层量测，指标只统计主模型
+150,点云与地形,影像点云,用可见光空三结果生成稠密点云,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,已定位相机和稀疏点进入立体匹配加密或双向光流
+151,点云与地形,影像点云,电力线航线类型用于提取电线点云,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,电力线模板提取架空候选点，按局部切向、跨距、连续性、弧垂与拟合残差另存导线 LAS 类别 14 和 PLY。直线、断线及密集并线可漏检，需人工核实，已验证合成悬垂线
+152,点云与地形,影像点云,选择计算模式与高、中、低密度,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,模块分别选单机或共享节点。混合模式先发布空三，按计算模式归并输出并保留独立批次。雷达从已解算点云开始
+153,点云与地形,影像点云,开关噪点与精度优化,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,分别开关离群点剔除和局部平面拟合，可选拟合强度，未做测量精度认证
+154,点云与地形,影像点云,设置地面点分类,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,
+155,点云与地形,点云格式,PNTS、LAS、LAZ、S3MB、PLY、PCD,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,"PNTS、LAS / LAZ 1.2 或 1.4、S3MB、PLY、PCD。S3MB 3.01 单瓦片及独立 SCP 索引，公开解析器回读 RTK 1,383,242 个点、颜色与索引"
+156,点云与地形,点云格式,LAS 和 LAZ 可选 1.2 或 1.4,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,LASzip 压缩和解压，分别回读 1.2 与 1.4
+157,点云与地形,点云格式,LAS、PLY、PCD 可合并为整体文件,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,
+158,点云与地形,地形输出,DEM 选比例尺或手动指定 GSD,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,按比例尺换算或手填 DEM 像元大小，输出绝对坐标地面 TIN 和规则采样 CSV，点距按像元取整
+159,点云与地形,地形输出,配置等高线生成,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,
+160,点云与地形,地形输出,生成点网格和不规则三角网 TIN,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,按比例尺换算或手填 DEM 像元大小，输出绝对坐标地面 TIN 和规则采样 CSV，点距按像元取整
+161,点云与地形,地形输出,从成果目录核查各地形文件,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/more-output.html,
+162,点云与地形,激光地形,由激光雷达数据制作 DEM,已有,https://terra.dji.com/user-manual/cn/lidar/more-output.html,
+163,点云与地形,激光地形,设置等高线输出,已有,https://terra.dji.com/user-manual/cn/lidar/more-output.html,
+164,激光雷达,原始数据,新建激光雷达点云任务并指定路径,已有,https://terra.dji.com/user-manual/cn/lidar/importing-data.html,雷达项目类型、路径、文件夹追加、按目录移除均有入口。支持已解算的 LAS、LAZ、PLY
+165,激光雷达,原始数据,选择一个或多个负载数据文件夹,已有,https://terra.dji.com/user-manual/cn/lidar/importing-data.html,支持 Ctrl 或 Shift 多选、递归清点、原始负载目录入库、追加已解算点云和按目录移除。只清点原始文件，不直接解码 LDR。源文件不变
+166,激光雷达,原始数据,用加号追加，进入素材编辑移除文件夹,已有,https://terra.dji.com/user-manual/cn/lidar/importing-data.html,雷达项目类型、路径、文件夹追加、按目录移除均有入口。支持已解算的 LAS、LAZ、PLY
+167,激光雷达,原始数据,进行 POS 解算,部分,https://terra.dji.com/user-manual/cn/lidar/importing-data.html,原始基站 RTCM3 与本地 OBS、DAT，支持 MRK 或手动 GPST、姿态或带锚点惯导、杆臂和投影。实采 GNSS 2327 历元，用模拟惯导完成联合轨迹。未经实机 RTB、IMU、LDR 验证，未实现完整设备组合导航
+168,激光雷达,原始数据,按航线轨迹裁切有效区段,已有,https://terra.dji.com/user-manual/cn/lidar/importing-data.html,轨迹图左、右键或滑块选段，可选最长连续固定解区段。按 GPS 周秒或调整标准时间裁切已有 LAS / LAZ。此项按可用数据的选段和裁切验收，不含原始激光包回放
+169,激光雷达,云端服务,禅思激光雷达云 PPK 有地区和在线许可限制,不纳入,https://terra.dji.com/user-manual/cn/overview/software-version.html,本轮按用户要求排除，保留原编号供查阅
+170,激光雷达,基础参数,设置计算模式,已有,https://terra.dji.com/user-manual/cn/lidar/basic-parameters.html,模块分别选单机或共享节点。混合模式先发布空三，按计算模式归并输出并保留独立批次。雷达从已解算点云开始
+171,激光雷达,基础参数,选择点云处理或变电站场景,已有,https://terra.dji.com/user-manual/cn/lidar/basic-parameters.html,点云处理和变电站场景，后者在去噪和平滑时保护有近邻支撑的杆件及转角。用于已解算点云
+172,激光雷达,基础参数,精度控制与检查中导入控制点、检查点,已有,https://terra.dji.com/user-manual/cn/lidar/basic-parameters.html,米制已解算点云可导入实测及已知 XYZ 与 control / check 角色，输出逐点残差
+173,激光雷达,基础参数,配置兴趣区域及分块,已有,https://terra.dji.com/user-manual/cn/lidar/basic-parameters.html,已解算米制点云可按绘制范围裁剪，自动、指定内存或指定边长规划，平移起点、点选块、分块导出 PLY 和选定的 LAS/LAZ。RTK 点云 113 块验证
+174,激光雷达,基础参数,运行自标定并按需导出标定文件,部分,https://terra.dji.com/user-manual/cn/lidar/basic-parameters.html,用组合姿态与三条以上交叉航带的孤立回波自动配对，或导入带编号同名点。安装角拟合通过独立留点检查后导出本地 JSON，限本机投影使用，不能写入禅思雷达
+175,激光雷达,基础参数,启用精度优化,已有,https://terra.dji.com/user-manual/cn/lidar/basic-parameters.html,已解算航带按来源编号做重叠区高程平差和独立区复核，过大差异会拒绝。另有控制点七参数及局部平滑。不能标定原始激光传感器
+176,激光雷达,基础参数,调整平滑,已有,https://terra.dji.com/user-manual/cn/lidar/basic-parameters.html,局部平面投影强度可调，跳过非平面邻域
+177,激光雷达,基础参数,禅思 L3 素材优化改善 RGB 点云水平精度,已有,https://terra.dji.com/user-manual/cn/lidar/basic-parameters.html,对有效 Point Source ID 的已解算 RGB LAS/LAZ，按重叠区匹配水平偏移、独立区域复核后对通过的航带平移。合成错位验证，未检验 L3 实采测绘精度
+178,激光雷达,激光点云,按原始点百分比或采样间距控制密度,已有,https://terra.dji.com/user-manual/cn/lidar/point%20cloud.html,
+179,激光雷达,激光点云,选输出格式及 LAS、LAZ 版本,已有,https://terra.dji.com/user-manual/cn/lidar/point%20cloud.html,"PNTS、LAS / LAZ 1.2 或 1.4、S3MB、PLY、PCD。S3MB 3.01 单瓦片及独立 SCP 索引，公开解析器回读 RTK 1,383,242 个点、颜色与索引"
+180,激光雷达,激光点云,按需合并 LAS、PLY 或 PCD,已有,https://terra.dji.com/user-manual/cn/lidar/point%20cloud.html,
+181,激光雷达,激光点云,设置地面点分类参数,已有,https://terra.dji.com/user-manual/cn/lidar/point%20cloud.html,
+182,激光雷达,激光二维,选择地图分辨率,已有,https://terra.dji.com/user-manual/cn/lidar/2D-map.html,高、中、低对应地图长边目标 2560、1280、640 像素，米制项目可自定义 cm/px
+183,激光雷达,激光二维,配置分幅,已有,https://terra.dji.com/user-manual/cn/lidar/2D-map.html,
+184,激光雷达,激光二维,开启 L3 光照均衡以减轻亮度条带,已有,https://terra.dji.com/user-manual/cn/lidar/2D-map.html,带 RGB 与航带编号的 LAS/LAZ 可按重叠体素求解多航带相对亮度增益，独立留出区复核再应用，供点云与二维输出使用。已测三航带合成数据，未验证实采 L3
+185,激光雷达,激光网格,选择质量,已有,https://terra.dji.com/user-manual/cn/lidar/3D-mesh.html,网格高、中、低分别按 1、2、4 的采样步长构网，可叠加自定义保留比例
+186,激光雷达,激光网格,设置简化比例,已有,https://terra.dji.com/user-manual/cn/lidar/3D-mesh.html,按筛选后面数设置三角面保留比例，VTK 9 简化并记录实际比例。已用 55% 检查 OBJ、PLY 和分块一致性
+187,激光雷达,激光网格,选交付模型格式,已有,https://terra.dji.com/user-manual/cn/lidar/3D-mesh.html,可选 B3DM、OSGB、S3MB、PLY、OBJ、分块 OBJ、I3S（SLPK）及 FBX。I3S 需要米制投影。RTK 单瓦片 S3MB 网格通过 SuperMap 公开解析器，SLPK 解压回读 32 个几何节点。仅地表网格与顶点色，未做商业软件兼容认证
+188,激光雷达,精度复核,打开成果存储路径,已有,https://terra.dji.com/user-manual/cn/lidar/output-view.html,
+189,激光雷达,精度复核,检查航线精度报告,已有,https://terra.dji.com/user-manual/cn/lidar/output-view.html,已解算点云按不同 Point Source ID 统计重叠，导入同编号时间、位置、横滚和俯仰 CSV 后生成横滚、速度、高度统计，写入 report/flight_strip_accuracy。未解算原始 IMU
+190,多光谱,素材,新建多光谱任务,已有,https://terra.dji.com/user-manual/cn/multispectral/import-data.html,
+191,多光谱,素材,导入配套的多波段影像,已有,https://terra.dji.com/user-manual/cn/multispectral/import-data.html,导入四、五通道 TIFF 或按曝光名前缀与 G、R、RE、NIR 和可选 B 配对。可以绿波段为基准做平移校核。未处理复杂的通道视差
+192,多光谱,参数,空三选择计算模式、航线类型和特征密度,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,模块分别选单机或共享节点。混合模式先发布空三，按计算模式归并输出并保留独立批次。雷达从已解算点云开始
+193,多光谱,参数,设置空三 XML 输出,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,多光谱和热红外的重叠 TIFF 序列可选空三、XML 输出，生成稀疏点与拼接图，在 AT、2D 间切换。以合成 9 视角测试
+194,多光谱,参数,开启二维地图，配置分辨率、兴趣区域和分幅,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,配准 TIFF 航测序列支持空三后绘制范围、设置像元大小及分幅，再输出指数或温度地图。基于稀疏点 TIN
+195,多光谱,辐射校正,打开二维地图中的辐射校正,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,1 至 3 组五波段标定图，增删替换、板面圈选和逐波段反射率拟合
+196,多光谱,辐射校正,添加一至三组各波段标定板照片,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,1 至 3 组五波段标定图，增删替换、板面圈选和逐波段反射率拟合
+197,多光谱,辐射校正,替换或删除校准影像,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,1 至 3 组五波段标定图，增删替换、板面圈选和逐波段反射率拟合
+198,多光谱,辐射校正,逐波段输入反射率,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,1 至 3 组五波段标定图，增删替换、板面圈选和逐波段反射率拟合
+199,多光谱,辐射校正,圈选板面，拖动修正继承的边界或清空重画,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,1 至 3 组五波段标定图，增删替换、板面圈选和逐波段反射率拟合
+200,多光谱,辐射校正,返回任务开始重建,已有,https://terra.dji.com/user-manual/cn/multispectral/parameter.html,1 至 3 组五波段标定图，增删替换、板面圈选和逐波段反射率拟合
+201,多光谱,指数图层,切换 AT 和二维视图,已有,https://terra.dji.com/user-manual/cn/multispectral/output-view.html,多光谱和热红外的重叠 TIFF 序列可选空三、XML 输出，生成稀疏点与拼接图，在 AT、2D 间切换。以合成 9 视角测试
+202,多光谱,指数图层,底栏选择 RGB、NDVI、GNDVI、LCI、NDRE、OSAVI,已有,https://terra.dji.com/user-manual/cn/multispectral/output-view.html,底栏图层下拉框提供 RGB、NDVI、GNDVI、LCI、NDRE、OSAVI
+203,多光谱,指数图层,查看单波段及指数 GeoTIFF,已有,https://terra.dji.com/user-manual/cn/multispectral/output-view.html,
+204,多光谱,指数图层,转入农业应用制作处方图,已有,https://terra.dji.com/user-manual/cn/multispectral/output-view.html,从多光谱成果进入地块与处方图
+205,热红外与测温,热红外项目,选择支持机型的热红外素材,已有,https://terra.dji.com/user-manual/cn/thermal/importing-data.html,支持 DJI Thermal SDK 1.9 可解码的热红外 R-JPEG 和已标定单波段 TIFF。官方十组 54 张温度矩阵与 SDK float32 输出逐像素一致，普通 JPEG 拒收。SDK 使用默认测温参数
+206,热红外与测温,热红外项目,检查数据完整性及照片列表,已有,https://terra.dji.com/user-manual/cn/thermal/importing-data.html,导入时逐文件验证通道和解码结果。点照片数量查看尺寸、POS、可见光对应和缺失提示，双击打开测温。普通可见光不进入温度序列。配准须人工核实
+207,热红外与测温,热红外项目,配置输出坐标系,已有,https://terra.dji.com/user-manual/cn/thermal/importing-data.html,源 EPSG 与输出 EPSG 分开选择。已定位 TIFF 可重投影到米制坐标系，航测序列按输出投影解算
+208,热红外与测温,热红外重建,配置空三,已有,https://terra.dji.com/user-manual/cn/thermal/parameter.html,多光谱和热红外的重叠 TIFF 序列可选空三、XML 输出，生成稀疏点与拼接图，在 AT、2D 间切换。以合成 9 视角测试
+209,热红外与测温,热红外重建,设置二维温度地图并启动计算,已有,https://terra.dji.com/user-manual/cn/thermal/parameter.html,配准 TIFF 航测序列支持空三后绘制范围、设置像元大小及分幅，再输出指数或温度地图。基于稀疏点 TIN
+210,热红外与测温,成果图层,切换 AT 和二维地图,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,多光谱和热红外的重叠 TIFF 序列可选空三、XML 输出，生成稀疏点与拼接图，在 AT、2D 间切换。以合成 9 视角测试
+211,热红外与测温,成果图层,在可见光和不同材质的温度图之间切换,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,同网投影 Visible.tif 和温度图，可切换可见光与多种材质参数，材质按项目保存。需用户确认可见光原片的像素配准
+212,热红外与测温,成果图层,从十种调色盘中选择伪彩色,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,
+213,热红外与测温,成果图层,拖动温度区间改变显示范围,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,色带窗口可拖动显示上下限
+214,热红外与测温,成果图层,切换摄氏度与华氏度,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,
+215,热红外与测温,测温工具,点测温返回温度与位置,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,
+216,热红外与测温,测温工具,画线查看极值、均值和距离,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,
+217,热红外与测温,测温工具,画多边形查看温度统计与投影面积,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,
+218,热红外与测温,测温工具,单独指定测量对象的材质及发射率,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,单次量算可重设灰体发射率与反射温度，导出 PDF / XLSX
+219,热红外与测温,测温工具,点击测量点联动可见光和红外原片,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,点击已保存测温点或按 Ctrl 加左键查找贡献原片，定位同名温度及配对可见光。需有原片索引和配对记录
+220,热红外与测温,测温工具,导出 PDF 测温报告或 XLSX 数据,已有,https://terra.dji.com/user-manual/cn/thermal/output.html,单次量算可重设灰体发射率与反射温度，导出 PDF / XLSX
+221,热红外与测温,照片测温,从应用进入照片测温模式,已有,https://terra.dji.com/user-manual/cn/thermal/photos.html,应用菜单进入照片测温，按源照片切换和定位，有有效 POS 时与右侧拍摄点双向选择
+222,热红外与测温,照片测温,选择照片并联动高亮拍摄位置,已有,https://terra.dji.com/user-manual/cn/thermal/photos.html,应用菜单进入照片测温，按源照片切换和定位，有有效 POS 时与右侧拍摄点双向选择
+223,热红外与测温,照片测温,缩放照片或打开所在目录,已有,https://terra.dji.com/user-manual/cn/thermal/photos.html,已配准可见光和温度栅格可缩放，调节透明度至零，打开原片目录
+224,热红外与测温,照片测温,滑块调红外叠加比例或关闭叠加,已有,https://terra.dji.com/user-manual/cn/thermal/photos.html,已配准可见光和温度栅格可缩放，调节透明度至零，打开原片目录
+225,热红外与测温,照片测温,单击像素读取温度,已有,https://terra.dji.com/user-manual/cn/thermal/photos.html,
+226,热红外与测温,照片测温,调整发射率、湿度、测距和反射温度等参数,已有,https://terra.dji.com/user-manual/cn/thermal/photos.html,亮温 TIFF 可配置发射率、反射温度、大气温度、距离和湿度。距离非零需提供实测消光系数，结果为灰体近似，非厂商辐射定标
+227,运行与质量报告,参数模板,选通用、快速二维、快速三维、地形成果、电力线或农业模板,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,六种内置参数组合，电力线模板使用高度与线性度筛选候选点
+228,运行与质量报告,参数模板,把当前处理参数命名保存为自定义模板,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+229,运行与质量报告,参数模板,下次重建复用已保存模板,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+230,运行与质量报告,启动检查,点击开始重建，核对参数检查列表并确认,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+231,运行与质量报告,启动检查,勾选不再提示，可在重建设置恢复,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+232,运行与质量报告,启动检查,查看底部进度条,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+233,运行与质量报告,队列与恢复,连续提交本地任务，按提交顺序排队,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+234,运行与质量报告,队列与恢复,停止并保存已有进度,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,"支持空三、立体与光流像对、训练、网格面和栅格插值断点。后两项在 8,192 个三角形处中断后，续算与冷启动输出逐字节一致。三角剖分需重建，未结束的格式转换与文件写出重做"
+235,运行与质量报告,队列与恢复,保留 .temp 以便从稍早阶段续算,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+236,运行与质量报告,队列与恢复,从任务库查看各任务状态,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+237,运行与质量报告,执行记录,查看预检查和分阶段状态,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+238,运行与质量报告,执行记录,按关键词或错误码检索,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+239,运行与质量报告,执行记录,按状态筛选,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+240,运行与质量报告,执行记录,展开告警或失败项查看原因与处理建议,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,重建管理选中日志行后打开问题详情及常见建议
+241,运行与质量报告,执行记录,拖动调整面板高度,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+242,运行与质量报告,执行记录,按集群节点核查执行情况,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,设备管理中可查当前阶段进度，双击任务按节点和批次查看各阶段记录。重建管理可进入共享节点
+243,运行与质量报告,质量报告,打开成果概览，检查 RTK、相机和处理设置,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,成果页、质量报告、相机残差表、PPK 曝光表及批次参数
+244,运行与质量报告,质量报告,导出 PDF,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/reconstruction-operation.html,
+245,浏览与量算,视图栏,AT 查看稀疏点云和相机位姿,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+246,浏览与量算,视图栏,2D 查看 DOM、DSM,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+247,浏览与量算,视图栏,3D 查看模型或高斯成果,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+248,浏览与量算,视图栏,切换拍照点可见性,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+249,浏览与量算,视角,左键拖动平移,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+250,浏览与量算,视角,滚轮或右键拖动缩放,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+251,浏览与量算,视角,按下中键拖动旋转,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+252,浏览与量算,视角,开启自动旋转，切换固定角度停止,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+253,浏览与量算,视角,快速正视或俯视,已有,https://terra.dji.com/user-manual/cn/visible-light-reconstruction/output-view.html,
+254,浏览与量算,测量入口,视图角落的单次测量临时读数，不保存,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+255,浏览与量算,测量入口,应用菜单进入标注与测量，可命名、保存和导出,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,量算记录可定位、重命名、展开详情及导出 PDF、JSON、XLSX
+256,浏览与量算,点线面,点击定位读取平面坐标及高度,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+257,浏览与量算,点线面,逐点画折线，查看水平、直线、垂直距离和坡度,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+258,浏览与量算,点线面,圈多边形查看面积,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+259,浏览与量算,点线面,拖动点位、删除单点或清空,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,拖动顶点、选中后 Delete 删点，撤销末点或清空绘制
+260,浏览与量算,点线面,右键结束绘制并命名保存,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+261,浏览与量算,体积,仅在三维模式以至少三个点圈定区域,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+262,浏览与量算,体积,基准面选最低点水平面或拟合平均面,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+263,浏览与量算,体积,计算挖方、填方并保存,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+264,浏览与量算,结果列表,展开明细并重命名,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,量算记录可定位、重命名、展开详情及导出 PDF、JSON、XLSX
+265,浏览与量算,结果列表,移动测量点触发重算,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+266,浏览与量算,结果列表,管理模式批量选择、导出或删除,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+267,浏览与量算,结果列表,在偏好设置统一换算单位,已有,https://terra.dji.com/user-manual/cn/annotation-measurement/measurement-tools.html,
+268,精细化巡检,三维选点,以 Terra 模型、点云或第三方 LAS 为底图,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/function-overview.html,巡检可基于已有批次，直接打开 LAS、LAZ、OBJ 或标准导出目录的 metadata.xml。支持相同投影和原点下嵌套的 OBJ 瓦片组装。未解码专有模型，未用真实厂商项目联调
+269,精细化巡检,三维选点,选拍摄目标并预览航点对应的模拟图传,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/function-overview.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+270,精细化巡检,新建巡检,编辑任务名,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/create-new-task.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+271,精细化巡检,新建巡检,指定目标飞行器,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/create-new-task.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+272,精细化巡检,新建巡检,选择可用模型,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/create-new-task.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+273,精细化巡检,全局航线,设置机头偏航策略和完成动作,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+274,精细化巡检,全局航线,设置照片比例和初始速度,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+275,精细化巡检,全局航线,设拍摄距离与模型安全距离,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+276,精细化巡检,航点编辑,添加航点及目标点,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+277,精细化巡检,航点编辑,左右切换上一个或下一个航点,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+278,精细化巡检,航点编辑,鼠标拖动或方向键微调,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+279,精细化巡检,航点编辑,显示、隐藏和修改目标点名称,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+280,精细化巡检,航点编辑,编辑单航点参数,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+281,精细化巡检,航点编辑,删除选中航点或清除全部,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+282,精细化巡检,航点动作,设置悬停时间,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+283,精细化巡检,航点动作,拍照、开始或结束录像,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+284,精细化巡检,航点动作,配置相机朝向目标点，部分设备可变焦,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,每航点可切换跟踪目标和手动偏航、俯仰，支持俯拍旋转预览、设备限制与 M300 RTK + H20 的模拟变焦。此项仅指规划和预览，不涵盖控制器或相机实机执行
+285,精细化巡检,杆塔巡检,规划进入点、巡检航点与过渡航点,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,巡检草稿可选当前图层、目标点、模拟相机、任务字段、航点参数和动作，飞行器为自填型号
+286,精细化巡检,杆塔巡检,执行航线与模型的安全距离检查,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-planning.html,检查每一航段到已载入模型的最近距离，网格包含三角面内部与边，点云检查采样点。扣除机体外接球半径和误差余量。未测区域及起降返航不在检查范围，不能据此保证飞行安全
+287,精细化巡检,航线交付,保存后从右上角导出 KML,已有,https://terra.dji.com/user-manual/cn/detailed-inspection/route-export-and-execution.html,保存 JSON 后导出可视化 KML，需要有效米制 EPSG
+288,精细化巡检,航线交付,传至遥控器，在 DJI Pilot 2 航线库导入，执行端另行核查,部分,https://terra.dji.com/user-manual/cn/detailed-inspection/route-export-and-execution.html,右上导出可视化 KML。M3E 或 M3T 广角可另导出 KMZ 草稿。支持选择挂载介质、回读比对、坐标和双文档核对，拒绝损坏文件与覆盖。未接遥控器，未经 Pilot 2 实机导入或执行验证
+289,农业应用,入口,从适用二维或多光谱成果进入农业应用,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/function-overview.html,从多光谱成果进入地块与处方图
+290,农业应用,农田,显示农田、树木、水面和障碍物等识别结果,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/farmland.html,F5 识别图层。按 NDVI 和 GNDVI 提取水面候选，另配离地高度图可区分树冠和障碍，地块内可手工修正。阈值结果需核对，不保证检出全部地物
+291,农业应用,农田,按类别选画笔修正,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/farmland.html,农田、果树、建筑、地面、水面、电线杆画笔与清除修正。Ctrl 加左键绘制果树区域
+292,农业应用,农田,添加地块边界和标定点,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/farmland.html,边界和标定点、三档用量、有效面积和总量估算
+293,农业应用,农田,生成植保航线,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/farmland.html,地块和处方工作流支持等距往返与变量分段，北向顺时针角度、停喷接驳、基于掩膜与缓冲的绕行、不可达分组和航线显隐。输出有序 flight-path.csv，明确喷洒和停喷。限路线规划，不含净空、转弯动力学和实机执行
+294,农业应用,农田,保存、上传或导出,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/farmland.html,保存项目草稿，导出 GeoPackage 地块、修正点和带用量、航带和分段编号的条带，另存 GeoTIFF 和 CSV。无在线上传与设备端执行
+295,农业应用,果树,连续喷洒可选自动等距、自动树心、半自动或手动,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/fruit-trees.html,连续喷洒草稿支持等距、自动树心、半自动和手动顺序。检查掩膜并在禁用处断开。无设备控制
+296,农业应用,果树,定点喷洒可选自动树心或半自动,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/fruit-trees.html,定点喷洒可选自动树心、半自动和手动。Ctrl 加左键提示位置，设最小株距后导出树心坐标草稿，不控制设备
+297,农业应用,果树,修正识别并进入作业规划,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/fruit-trees.html,树心识别后人工增删修正，应用后进入作业规划并导出候选点。只处理投影指数栅格
+298,农业应用,果树,生成三维航线后保存、上传或导出,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/fruit-trees.html,使用 DSM 采样生成分段三维草稿，保存 CSV 和 GeoPackage 三维节点、路径、相对及地表高度。未做飞行器和净空校核，未接在线服务
+299,农业应用,处方图,基于多光谱指数标定地块,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/multispectral.html,边界和标定点、三档用量、有效面积和总量估算
+300,农业应用,处方图,配置平均、优长势和劣长势用量,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/multispectral.html,升/亩或公斤/亩，应用后统计面积和预估总用量。导出的 TIFF 分别为 L/ha 或 kg/ha
+301,农业应用,处方图,查看预估总量，应用设置,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/multispectral.html,升/亩或公斤/亩，应用后统计面积和预估总用量。导出的 TIFF 分别为 L/ha 或 kg/ha
+302,农业应用,处方图,切换处方图并生成变量作业航线,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/multispectral.html,地块和处方工作流支持等距往返与变量分段，北向顺时针角度、停喷接驳、基于掩膜与缓冲的绕行、不可达分组和航线显隐。输出有序 flight-path.csv，明确喷洒和停喷。限路线规划，不含净空、转弯动力学和实机执行
+303,农业应用,处方图,保存、上传或导出,已有,https://terra.dji.com/user-manual/cn/agricultural-applications/multispectral.html,保存项目草稿，导出 GeoPackage 地块、修正点和带用量、航带和分段编号的条带，另存 GeoTIFF 和 CSV。无在线上传与设备端执行
+304,集群管理,前置条件,配置局域网和共享目录,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/network-and-shared-folder-configuration.html,在已连通的局域网选择同路径挂载的可信共享目录，各节点可加入和退出。依赖用户预先配置网络与挂载
+305,集群管理,前置条件,验证项目和原始数据在各节点可读写,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/network-and-shared-folder-configuration.html,每个在线节点逐项只读打开原片和配对素材，检查权限，在素材父目录和项目目录分别写临时探针并读回，显示汇总
+306,集群管理,集群设备,查看其他设备、IP、硬件状态与版本,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/cluster-device-management.html,显示在线节点、IP、版本、线程、逻辑核、1 分钟负载、可用内存、CUDA 空闲和总显存。无 CUDA 时显存为空
+307,集群管理,集群设备,创建集群及添加子节点,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/cluster-device-management.html,创建命名集群。主机按 IPv4 邀请子节点，接收端在同一共享目录确认后加入。独立共享目录协议，未验证跨物理主机
+308,集群管理,集群设备,在更多菜单退出或解散集群,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/cluster-device-management.html,设备管理可单机退出或确认解散当前共享目录会话，节点在下次刷新时停止并交还工作，保留原文件和队列
+309,集群管理,集群设备,逐节点调整性能、缓存路径与开机启动,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/cluster-device-management.html,可选在线节点，设置线程、缓存、登录自启。本机直接设置，其他节点需在接收端核对并保存
+310,集群管理,提交与调度,对需要分布处理的每个模块单独选集群计算,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/initiate-cluster-reconstruction.html,空三、二维、三维网格、点云、高斯和光谱栅格各自选择，单机阶段限定提交主机，使用自有共享队列
+311,集群管理,提交与调度,从节点提交任务，检查并行队列,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/initiate-cluster-reconstruction.html,可提交整任务或按模块提交。工作节点可动态加入并领取下一阶段，任务锁防止重复执行。仅在本机测试
+312,集群管理,提交与调度,动态加入节点处理新子任务,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/initiate-cluster-reconstruction.html,可提交整任务或按模块提交。工作节点可动态加入并领取下一阶段，任务锁防止重复执行。仅在本机测试
+313,集群管理,提交与调度,节点离开时检查失败任务的重新分配,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/initiate-cluster-reconstruction.html,节点退出交还任务。共享阶段失败时记录主机及原因，有其他可用主机则重新分派，最多三次。已在同机模拟多个节点测试
+314,集群管理,提交与调度,在重建管理中检查集群与子节点进度,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/initiate-cluster-reconstruction.html,设备管理中可查当前阶段进度，双击任务按节点和批次查看各阶段记录。重建管理可进入共享节点
+315,集群管理,支持范围,可见光及雷达的部分空三、点云、二维、网格和高斯阶段可分布计算,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/function-overview.html,共享任务可分派阶段与立体像对，训练中还可由空闲节点计算同一高斯模型的部分视角评分，失败本机补算。实测同机双进程分担 4 个视角，模型与独立运行逐字节一致。未做跨机器验证，梯度更新仍在主节点
+316,集群管理,支持范围,多光谱及红外支持相应的空三和地图处理,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/function-overview.html,已配准波段或温度 TIFF 的航测空三和制图可分配给不同节点。以不同节点名在同一主机检查空三交接
+317,集群管理,支持范围,DEM、等高线、点网格与 TIN 在本机计算,已有,https://terra.dji.com/user-manual/cn/cluster-reconstruction/function-overview.html,独立任务的地形成果在接单节点本机处理
+318,集群管理,支持范围,概览和详细授权表对集群的表述有差异，按实际证书核验,不纳入,https://terra.dji.com/user-manual/cn/cluster-reconstruction/function-overview.html,本轮排除账号登录、证书、授权、试用及解禁权限核验
+319,支持与诊断,帮助中心,搜索常见问题,已有,https://terra.dji.com/user-manual/cn/more-features/help-center.html,
+320,支持与诊断,帮助中心,打开用户手册或教学视频,已有,https://terra.dji.com/user-manual/cn/more-features/help-center.html,使用帮助中提供大疆智图在线手册与 DJI 支持网站入口，使用系统浏览器打开，无自动上传
+321,支持与诊断,帮助中心,进入在线技术支持,已有,https://terra.dji.com/user-manual/cn/more-features/help-center.html,使用帮助中提供大疆智图在线手册与 DJI 支持网站入口，使用系统浏览器打开，无自动上传
+322,支持与诊断,AI 问答,从首页右下角打开对话窗口并提问,已有,https://terra.dji.com/user-manual/cn/more-features/ai.html,首页右下角可提问，支持本机模型或内置操作答疑。关闭再打开保留历史和未发草稿，本机模型保留最近六轮。未连接 DJI 云端助手，未实测外部模型服务
+323,支持与诊断,异常报告,查看报告列表,已有,https://terra.dji.com/user-manual/cn/more-features/report.html,本地诊断窗口枚举本程序的质量报告与日志
+324,支持与诊断,异常报告,为异常任务提交报告及辅助日志，先确认数据上传范围,部分,https://terra.dji.com/user-manual/cn/more-features/report.html,预览文本、可选原始记录及截图经确认后可向自有 HTTPS 提交，支持 ZIP 本地导出、回读、取消和回执。已测附件范围和表单。未接入 DJI 官方反馈服务，未上传数据
+325,支持与诊断,异常报告,离线或受限许可走替代支持流程,已有,https://terra.dji.com/user-manual/cn/more-features/report.html,离线可从使用咨询进入帮助与诊断，选择并预览日志和报告，导出本地文本供人工转交。无自动上传
+326,支持与诊断,云端处理,部分证书的失败任务上报后可由云端尝试重建并返回结果,不纳入,https://terra.dji.com/user-manual/cn/interface-introduction/main-screen.html,本轮按用户要求排除，保留原编号供查阅
+327,支持与诊断,故障排查,查错误提示、操作建议和显卡驱动检查指引,已有,https://terra.dji.com/user-manual/cn/dev-tools/exception-guidelines.html,使用帮助提供常见错误和建议、显卡及驱动检查，可查看内核加载状态、驱动版本和可用显存
+328,支持与诊断,本版变化,可见光和激光雷达增加 L3 素材优化,已有,https://terra.dji.com/user-manual/cn/release-notes/release-notes-current.html,可见光按 L3 相机标识优化空三，激光入口支持已解算彩色点云的重叠航带改正和附加定位影像。验证条件见 102、143、177。未支持 L3 私有原始雷达包
+329,支持与诊断,本版变化,激光雷达二维增加 L3 光照均衡,已有,https://terra.dji.com/user-manual/cn/release-notes/release-notes-current.html,带 RGB 与航带编号的 LAS/LAZ 可按重叠体素求解多航带相对亮度增益，独立留出区复核再应用，供点云与二维输出使用。已测三航带合成数据，未验证实采 L3
+330,支持与诊断,本版变化,弱 RTK 下 L3 空三匹配改进属于算法变化,已有,https://terra.dji.com/user-manual/cn/release-notes/release-notes-current.html,按 L3 标识、双相机和弱 RTK 情况加强时序和跨带匹配，支持剔除转弯处的短段异常位置约束。实拍 RTK 影像加模拟机型与异常先验，排除 4 个错误先验，51 张定位。缺真实 L3 设备检验
+331,键盘与鼠标,全局,Ctrl + Alt + L 打开日志目录,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+332,键盘与鼠标,全局,Delete 删除当前允许删除的对象,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,按焦点处理任务、照片、像控点和单片观测、边界、量算、巡检航点及地块点。移除照片保留原文件
+333,键盘与鼠标,任务库,Ctrl + N 新建项目,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+334,键盘与鼠标,任务库,Tab 切换待建任务类型,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+335,键盘与鼠标,任务库,↑ ↓ 切换任务,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+336,键盘与鼠标,任务库,Delete 删除任务,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+337,键盘与鼠标,任务库,Ctrl + A 批量管理时全选,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+338,键盘与鼠标,地图,加号放大，减号缩小,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+339,键盘与鼠标,航线编辑,Ctrl + S 保存,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,巡检保存、删除、表单参数切换、航点切换、画布方向键及拖动
+340,键盘与鼠标,航线编辑,Delete 移除航点,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,巡检保存、删除、表单参数切换、航点切换、画布方向键及拖动
+341,键盘与鼠标,航线编辑,Tab 切换参数，↑ ↓ 调值,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,巡检保存、删除、表单参数切换、航点切换、画布方向键及拖动
+342,键盘与鼠标,航线编辑,Ctrl + ← 或 → 切换前后航点,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,巡检保存、删除、表单参数切换、航点切换、画布方向键及拖动
+343,键盘与鼠标,航线编辑,方向键调整位置，拖动蓝色航点亦可,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,巡检保存、删除、表单参数切换、航点切换、画布方向键及拖动
+344,键盘与鼠标,重建与三维,Ctrl + Alt + F 打开任务文件夹,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+345,键盘与鼠标,重建与三维,F2 正视,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+346,键盘与鼠标,重建与三维,F3 俯视,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+347,键盘与鼠标,重建与三维,F4 在空三、点云和模型之间切换,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+348,键盘与鼠标,照片管理,Shift 加左键点选首尾连续照片,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+349,键盘与鼠标,照片管理,Delete 移除同目录多张照片,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+350,键盘与鼠标,照片管理,Ctrl + A 导入时全选,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,导入文件窗口 Ctrl+A 选择当前目录筛选后的文件，排除子目录。照片管理按可见列表全选
+351,键盘与鼠标,像控管理,↑ ↓ 换点,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,像控点窗口支持上、下方向键切换点，保留 Ctrl 组合键
+352,键盘与鼠标,像控管理,Tab 切换参数,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,点表内 Tab 及 Shift+Tab 循环切换当前点的点名、X、Y、Z 和检查点列，支持编辑
+353,键盘与鼠标,标注测量,Tab 换测量对象,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+354,键盘与鼠标,标注测量,Ctrl + Q 全部展开或收起,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,量算记录按 Ctrl+Q 展开或收起批次、图层与顶点数
+355,键盘与鼠标,标注测量,Shift 加左键点选首尾连续结果,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+356,键盘与鼠标,标注测量,Ctrl + A 全选结果,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+357,键盘与鼠标,标注测量,Delete 删除选中项,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,
+358,键盘与鼠标,农业作业,Delete 删农田点或标定点,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,地块编辑器支持 Delete、Tab 和 Ctrl+S
+359,键盘与鼠标,农业作业,Tab 切换两种点位,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,地块编辑器支持 Delete、Tab 和 Ctrl+S
+360,键盘与鼠标,农业作业,Ctrl + S 保存,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,地块编辑器支持 Delete、Tab 和 Ctrl+S
+361,键盘与鼠标,农业作业,Ctrl 加左键修正果树识别,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,农田、果树、建筑、地面、水面、电线杆画笔与清除修正。Ctrl 加左键绘制果树区域
+362,键盘与鼠标,农业作业,F5 显隐识别结果,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,F5 切换自动树心和人工标记图层
+363,键盘与鼠标,农业作业,F6 显隐处方图,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,F6 切换已应用处方，F7 切换障碍缓冲。更改避障后重新生成草稿，未连接飞行设备
+364,键盘与鼠标,农业作业,F7 切换避障,已有,https://terra.dji.com/user-manual/cn/keyboard-shortcuts/keyboard-shortcuts.html,F6 切换已应用处方，F7 切换障碍缓冲。更改避障后重新生成草稿，未连接飞行设备

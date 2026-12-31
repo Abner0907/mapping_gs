@@ -1,0 +1,6 @@
+/build*/
+/.sdk/
+/bin/
+/demo/
+*.user
+/lib/liblaszip.so.8
