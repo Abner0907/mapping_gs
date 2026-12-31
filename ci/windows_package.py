@@ -61,7 +61,7 @@ def main():
     if not (out / "share/proj/proj.db").exists():
         raise FileNotFoundError("Missing PROJ database")
     shutil.copy2("README.md", out)
-    shutil.copy2("build/VERSION", out)
+    shutil.copy2("build/metadata/VERSION", out)
     shutil.copy2("docs/LASzip-license.txt", out)
     for package in (sdk.parent / "conda-meta").glob("*.json"):
         meta = json.loads(package.read_text(encoding="utf-8"))

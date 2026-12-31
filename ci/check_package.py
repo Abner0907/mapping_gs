@@ -9,7 +9,10 @@ import tempfile
 
 def main():
     exe = Path(sys.argv[1]).resolve(strict=True)
-    version = Path("build/VERSION").read_text().strip()
+    version = Path("build/metadata/VERSION").read_text().strip()
+    installed = exe.with_name("VERSION") if os.name == "nt" else exe.parents[1] / "share/doc/mapping-gs/VERSION"
+    if installed.read_text().strip() != version:
+        raise RuntimeError("The packaged VERSION differs from the build version")
     if os.getenv("GITHUB_REF_TYPE") == "tag" and version != os.environ["GITHUB_REF_NAME"]:
         raise RuntimeError("The build version differs from the Git tag")
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen")

@@ -74,7 +74,7 @@ jobs:
       - name: Read verified package version
         id: package
         shell: bash
-        run: echo "version=$(tr -d '\r\n' < build/VERSION)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(tr -d '\r\n' < build/metadata/VERSION)" >> "$GITHUB_OUTPUT"
 
       - name: Upload ${{ matrix.platform }} package
         uses: actions/upload-artifact@v7
