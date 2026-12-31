@@ -1,5 +1,4 @@
-#include <mutex>
-#include "core.h"
+#include "photo_stage.h"
 #include <ogr_spatialref.h>
 #include <opencv2/calib3d.hpp>
 #include <opencv2/features2d.hpp>
@@ -906,35 +905,15 @@ Scene solve(const Job &job) {
             neighbors[std::min(i, j)].insert(std::max(i, j));
         }
     }
-    auto parallel = [&](int start, int length, QString text, auto worker) {
-        std::atomic_bool failed = false;
-        std::exception_ptr error;
-        std::mutex progressMutex;
-        int done = 0;
-#pragma omp parallel for schedule(dynamic) num_threads(std::min(8, job.workers())) if (sift)
-        for (int i = 0; i < n; ++i) {
-            if (failed.load())
-                continue;
-            try {
+    auto parallel = [&](int start, int length, const QString &text, auto worker) {
+        runPhotoStage(
+            job, n,
+            [&](int i) {
                 if (sift)
                     cv::setRNGSeed(314159 + i);
                 worker(i);
-                {
-                    std::lock_guard lock(progressMutex);
-                    ++done;
-                    job.progress(start + length * done / n,
-                                 text + QString("  %1 / %2").arg(done).arg(n));
-                }
-            } catch (...) {
-                {
-                    std::lock_guard lock(progressMutex);
-                    if (!failed.exchange(true))
-                        error = std::current_exception();
-                }
-            }
-        }
-        if (error)
-            std::rethrow_exception(error);
+            },
+            text, start, length, sift);
     };
     parallel(1, 12, sift ? "提取 RootSIFT 特征" : "提取 AKAZE 特征", [&](int i) {
         auto &v = views[i];

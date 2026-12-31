@@ -1,4 +1,6 @@
 #include "compute.h"
+#include "photo_stage.h"
+#include <omp.h>
 #include <opencv2/imgcodecs.hpp>
 #include "lidar.h"
 #include "frames.h"
@@ -17,9 +19,41 @@
 #include <assimp/scene.h>
 #endif
 using namespace mg;
+static void checkPhotoStages() {
+    Job job;
+    job.cfg["workers"] = 16;
+    for (bool concurrent : {false, true}) {
+        int done = 0;
+        vector<int> teams(32);
+        job.notify = [&](int percent, QString) {
+            require(percent == 10 + ++done, "影像处理进度应按完成顺序上报");
+        };
+        runPhotoStage(
+            job, int(teams.size()), [&](int i) { teams[i] = omp_get_num_threads(); }, "影像处理", 10,
+            int(teams.size()), concurrent);
+        require(done == int(teams.size()), "影像处理进度不完整");
+        for (int n : teams)
+            require(n >= 1 && n <= (concurrent ? 8 : 1), "影像处理线程数错误");
+    }
+    job.notify = {};
+    bool caught = false;
+    try {
+        runPhotoStage(
+            job, 16,
+            [](int i) {
+                if (i == 3)
+                    throw std::runtime_error("worker failure");
+            },
+            "影像处理", 0, 10);
+    } catch (const std::runtime_error &e) {
+        caught = QString::fromUtf8(e.what()) == "worker failure";
+    }
+    require(caught, "应在并行阶段结束后重新抛出任务异常");
+}
 int main(int argc, char **argv) {
     QApplication app(argc, argv);
     try {
+        checkPhotoStages();
         QTemporaryDir root;
         {
             QFile owner(root.filePath("exclusive.lock"));

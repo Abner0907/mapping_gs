@@ -1,5 +1,4 @@
-#include <mutex>
-#include "core.h"
+#include "photo_stage.h"
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgproc.hpp>
 #include <set>
@@ -290,35 +289,6 @@ bool stereoDense(Scene &s, const Job &j) {
         return false;
     int budget = stereoBudget(j.quality(), int(pairs.size()));
     int longEdge = stereoResolution(j.quality());
-    auto workers = std::min(j.workers(), 8);
-    int count = 0;
-    auto process = [&](int n, auto op, QString label, int start, int range) {
-        std::exception_ptr error;
-        std::atomic_bool failed = false;
-        std::mutex progressMutex;
-        int done = 0;
-#pragma omp parallel for schedule(dynamic) num_threads(workers)
-        for (int k = 0; k < n; k++) {
-            if (failed.load())
-                continue;
-            try {
-                op(k);
-                {
-                    std::lock_guard lock(progressMutex);
-                    ++done;
-                    j.progress(start + range * done / n, label + QString("  %1 / %2").arg(done).arg(n));
-                }
-            } catch (...) {
-                {
-                    std::lock_guard lock(progressMutex);
-                    if (!failed.exchange(true))
-                        error = std::current_exception();
-                }
-            }
-        }
-        if (error)
-            std::rethrow_exception(error);
-    };
     auto cache = matchFile(s, j);
     bool reused = readMatch(cache, s, int(pairs.size()));
     s.stats["稠密缓存"] = reused ? "已复用" : "未复用";
@@ -340,8 +310,8 @@ bool stereoDense(Scene &s, const Job &j) {
             QFile::remove(active);
     });
     vector<cv::Mat> images(s.cameras.size());
-    process(
-        int(images.size()),
+    runPhotoStage(
+        j, int(images.size()),
         [&](int i) { images[i] = s.cameras[i].rectify(photoBgr(s.cameras[i].file, longEdge)); },
         "读取训练航片", 46, 4);
     for (size_t i = 0; i < images.size(); ++i)
@@ -354,8 +324,8 @@ bool stereoDense(Scene &s, const Job &j) {
     auto part = [&](int i) { return cache + ".pair-" + QString::number(i); };
     std::atomic_int resumed = 0, assisted = 0;
     try {
-        process(
-            int(pairs.size()),
+        runPhotoStage(
+            j, int(pairs.size()),
             [&](int i) {
                 Scene partial;
                 if (!active.isEmpty()) {
@@ -391,8 +361,10 @@ bool stereoDense(Scene &s, const Job &j) {
     s.stats["续算立体像对"] = resumed.load();
     if (!active.isEmpty())
         s.stats["协作节点贡献像对"] = assisted.load();
-    for (auto &c : chunks)
-        count += c.size();
+    // The sum is bounded by stereoBudget() times the number of pairs.
+    int count = 0;
+    for (const auto &c : chunks)
+        count += int(c.size());
     if (count < 200)
         return false;
     s.points.reserve(s.points.size() + count);
